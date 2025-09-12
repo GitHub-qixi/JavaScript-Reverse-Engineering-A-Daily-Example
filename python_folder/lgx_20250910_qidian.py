@@ -25,7 +25,7 @@ def get_public_moudule():
 
 def login():
 
-    with open("../js_floder/lgx_20250910_qidian.js", encoding="utf-8") as f:
+    with open("../js_folder/lgx_20250910_qidian.js", encoding="utf-8") as f:
         js = execjs.compile(f.read())
 
     cookies = {
