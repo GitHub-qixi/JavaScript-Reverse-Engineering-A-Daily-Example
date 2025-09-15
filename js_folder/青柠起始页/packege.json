@@ -1,0 +1,14 @@
+{
+    "name": "qingning-startpage",
+    "version": "1.0.0",
+    "description": "",
+    "main": "run.js",
+    "type": "module",           // 👈 添加这一行
+    "scripts": {
+      "start": "node run.js"
+    },
+    "dependencies": {
+      "crypto-js": "^4.2.0",
+      "jsencrypt": "^3.3.5"
+    }
+  }
