@@ -1,63 +1,45 @@
 const express = require('express');
-const vm = require('vm');
-const bodyParser = require('body-parser');
-
 const app = express();
-const port = 8000;
+const port = 3000;
 
-// 中间件配置
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: true }));
+// 导入处理函数
+const lgx_500dHandler = require('../js_folder/lgx_20250924_500d');
+// const weiboHandler = require('./handlers/weibo');
 
-// 执行沙箱环境配置
-const sandbox = {
-    console: console,
-    Math: Math,
-    Date: Date,
-    require: null,  // 禁止外部模块加载
-    process: null,  // 隐藏进程信息
-    global: null    // 隐藏全局对象
-};
+// 解析请求体
+app.use(express.json()); // 支持JSON格式的请求体
+app.use(express.urlencoded({ extended: true })); // 支持表单数据
 
-// API 接口
-app.post('/execute', (req, res) => {
-    try {
-        const { code, input } = req.body;
-
-        // 创建沙箱上下文
-        const script = new vm.Script(code);
-        const context = vm.createContext(sandbox);
-
-        // 设置执行超时（单位：毫秒）
-        const timeout = 5000;
-        const timer = setTimeout(() => {
-            throw new Error('执行超时');
-        }, timeout);
-
-        // 执行代码
-        const result = script.runInContext(context);
-        clearTimeout(timer);
-
-        res.json({
-            success: true,
-            result: result,
-            error: null
-        });
-
-    } catch (error) {
-        console.error('[执行错误]', error);
-        res.status(500).json({
-            success: false,
-            result: null,
-            error: error.message || '未知错误'
-        });
-    }
+// 抖音逆向处理路由
+// 抖音逆向处理路由 - POST版本
+app.post('/500d',  (req, res) => {
+  try {
+    // 获取POST请求体参数
+    const params = req.body;
+    console.log(params)
+    // 执行逆向逻辑
+    const result ={"pw": lgx_500dHandler(params['modulus'],params['exponent'])}
+    // 返回结果
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
 });
+
+// 微博逆向处理路由
+// app.get('/weibo', async (req, res) => {
+//   try {
+//     const params = req.query;
+//     const result = await weiboHandler(params);
+//     res.json(result);
+//   } catch (error) {
+//     res.status(500).json({ error: error.message });
+//   }
+// });
 
 // 启动服务
 app.listen(port, () => {
-    console.log(`服务已启动，监听端口：${port}`);
-    console.log('请求示例：');
-    console.log('POST /execute');
-    console.log('Body: { "code": "1+1", "input": null }');
+  console.log(`服务已启动: http://localhost:${port}`);
+  console.log('可用路由:');
+  console.log('  POST / 500d - 执行500d逆向逻辑');
 });

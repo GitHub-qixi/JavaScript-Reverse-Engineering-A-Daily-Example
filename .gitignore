@@ -4,3 +4,5 @@ node_modules/
 *.xml
 *.json
 *.iml
+nodejs_server/node_modules
+nodejs_server/*.json
