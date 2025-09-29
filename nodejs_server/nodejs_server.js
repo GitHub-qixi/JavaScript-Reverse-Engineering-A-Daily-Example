@@ -4,7 +4,8 @@ const port = 3000;
 
 // 导入处理函数
 const lgx_500dHandler = require('../js_folder/lgx_20250924_500d');
-const lgx_1haodian = require('../js_folder/lgx_20250924_1haodian');
+const lgx_1haodian = require('../js_folder/lgx_20250925_1号店登录');
+const lgx_hnjtgc = require('../js_folder/lgx_20250929_湖南交通工程学院登录');
 // const weiboHandler = require('./handlers/weibo');
 
 // 解析请求体
@@ -27,6 +28,20 @@ app.post('/500d', (req, res) => {
     }
 });
 
+app.post('/hnjtgc', (req, res) => {
+    try {
+        // 获取POST请求体参数
+        const params = req.body;
+        console.log(params);
+        // 执行逆向逻辑
+        const result = lgx_hnjtgc(params['data'][0],params['username'], params['password']);
+        // 返回结果
+        res.json(result);
+    } catch (error) {
+        res.status(500).json({error: error.message});
+    }
+});
+
 app.post('/1haodian', (req, res) => {
     try {
         // 获取POST请求体参数
@@ -41,17 +56,6 @@ app.post('/1haodian', (req, res) => {
     }
 });
 
-
-// 微博逆向处理路由
-// app.get('/weibo', async (req, res) => {
-//   try {
-//     const params = req.query;
-//     const result = await weiboHandler(params);
-//     res.json(result);
-//   } catch (error) {
-//     res.status(500).json({ error: error.message });
-//   }
-// });
 
 // 启动服务
 app.listen(port, () => {
