@@ -3768,4 +3768,4 @@ module.exports = function js_encrypt(j,k){
     return a
 }
 
-console.log(js_encrypt("13023562356","123456"))
+// console.log(js_encrypt("13023562356","123456"))

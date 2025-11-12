@@ -4,15 +4,14 @@ const port = 3000;
 
 // 导入处理函数
 const lgx_500dHandler = require('../js_folder/lgx_20250924_500d');
-const lgx_1haodian = require('../js_folder/lgx_20250924_1haodian');
+const lgx_1haodian = require('../js_folder/lgx_20250925_1号店登录');
+const lgx_36ke = require('../js_folder/lgx_20251106_36氪');
 // const weiboHandler = require('./handlers/weibo');
 
 // 解析请求体
 app.use(express.json()); // 支持JSON格式的请求体
 app.use(express.urlencoded({ extended: true })); // 支持表单数据
 
-// 抖音逆向处理路由
-// 抖音逆向处理路由 - POST版本
 app.post('/500d', (req, res) => {
     try {
         // 获取POST请求体参数
@@ -35,7 +34,21 @@ app.post('/1haodian', (req, res) => {
         // 执行逆向逻辑
         const result = lgx_1haodian(params['username'], params['password']);
         // 返回结果
-        res(result);
+        res.send(result);
+    } catch (error) {
+        res.status(500).json({error: error.message});
+    }
+});
+
+app.post('/36ke', (req, res) => {
+    try {
+        // 获取POST请求体参数
+        const params = req.body;
+        console.log(params);
+        // 执行逆向逻辑
+        const result = lgx_36ke(params['mobileNo'], params['pw']);
+        // 返回结果
+        res.send(result);
     } catch (error) {
         res.status(500).json({error: error.message});
     }
