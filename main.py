@@ -226,8 +226,7 @@
 # keywords = quote("女装")
 # print(keywords)
 
-from urllib.parse import urlencode
+#
 
-data = {'cna': 'Bp6bIa/ceC4CAQAAAAAvQffm'}
-query_str = urlencode(data)
-print(query_str)
+import time
+print(time.time()*1000)

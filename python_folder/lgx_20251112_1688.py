@@ -19,9 +19,45 @@ import json
 import demjson3
 
 
+proxies = {
+    "proxyList": [
+        "116.208.192.138:19612",
+        "36.25.243.10:21208"
+    ],
+    "password": "uy4550fk",
+    "username": "d2571944370"
+}
+
+def get_proxy():
+    """随机选择一个代理并格式化"""
+    proxy = random.choice(proxies["proxyList"])
+    username = proxies["username"]
+    password = proxies["password"]
+    return f"http://{username}:{password}@{proxy}"
+
+def get_requests_proxies():
+    """为requests库生成代理配置"""
+    proxy_url = get_proxy()
+    return {
+        'http': proxy_url,
+        'https': proxy_url
+    }
+
+def get_httpx_proxies():
+    from httpx import Proxy
+    """为httpx库生成代理配置"""
+    proxy_url = get_proxy()
+    return proxy_url
+
 def get_cna():
     timestamp = str(int(time.time() * 1000))
-    response = requests.get(f"https://log.mmstat.com/eg.js?t={timestamp}")
+    proxy_config = get_requests_proxies()
+    response = requests.get(
+        f"https://log.mmstat.com/eg.js?t={timestamp}",
+        proxies=proxy_config,
+        verify=False,
+        timeout=30
+    )
     return dict_from_cookiejar(response.cookies)
 
 
@@ -36,7 +72,14 @@ def get__m_h5_tk():
         'referer': "https://s.1688.com/",
     }
 
-    response = requests.get(url, headers=headers, verify=False)
+    proxy_config = get_requests_proxies()
+    response = requests.get(
+        url,
+        headers=headers,
+        proxies=proxy_config,
+        verify=False,
+        timeout=30
+    )
 
     return dict_from_cookiejar(response.cookies)
 
@@ -51,8 +94,15 @@ def decrypt(_m_h5_tk, current_timestamp, data, appkey="12574478"):
 
 class SimpleAsyncSpider:
     def __init__(self, max_concurrent=5):
-        self.client = AsyncClient(verify=False)
+        # 为异步客户端配置代理
+        self.proxy_config = get_httpx_proxies()
+        self.client = AsyncClient(
+            verify=False,
+            proxy=self.proxy_config,
+            timeout=30.0
+        )
         self.semaphore = asyncio.Semaphore(max_concurrent)  # 并发控制
+        self.proxy = []
 
     def _extract_brand(self, data: dict) -> str:
         """提取品牌"""
@@ -222,7 +272,7 @@ class SimpleAsyncSpider:
         """抓取单个详情页"""
         async with self.semaphore:
             print(f"Fetching detail for {job_id['offerid']}")
-            await asyncio.sleep(random.uniform(0.5, 1))  # 模拟请求耗时
+            await asyncio.sleep(random.uniform(1, 3))  # 模拟请求耗时
 
             url = f"https://detail.1688.com/offer/{job_id['offerid']}.html"
 
@@ -244,12 +294,30 @@ class SimpleAsyncSpider:
                 'Cookie': urlencode(get_cna())
             }
 
-            response =await self.client.get(url, headers=headers)
+            response = await self.client.get(url, headers=headers)
             text = response.text
             start = text.find("window.contextPath,") + len("window.contextPath, ") - 1
             end = text.find("});", start) + 1
             json_str = text[start:end].strip()
-            data = demjson3.decode(json_str)
+            data = ''
+            try:
+                data = demjson3.decode(json_str)
+            except Exception as e:
+                logger.error(f"解析数据失败: {e}")
+                self.proxy.append(self.proxy_config)
+                self.proxy_config= get_httpx_proxies()
+                while True:
+                    if self.proxy_config in self.proxy:
+                        self.proxy_config = get_httpx_proxies()
+                    else:
+                        break
+                self.client = AsyncClient(
+                    verify=False,
+                    proxy=self.proxy_config,
+                    timeout=30.0
+                )
+                logger.info(f"重试获取数据,代理为: {self.proxy_config}")
+
             brand = self._extract_brand(data)
             title, description = self._extract_title_description(data)
             price = self._extract_price(data)
@@ -282,16 +350,23 @@ class SimpleAsyncSpider:
         job_ids = await self.fetch_list()
 
         # 并发抓取详情
-        tasks = [self.fetch_detail(job_id) for job_id in job_ids[0:10]]
+        tasks = [self.fetch_detail(job_id) for job_id in job_ids]
         results = await asyncio.gather(*tasks)
 
         return results
 
+    async def close(self):
+        """关闭客户端"""
+        await self.client.aclose()
+
 
 if __name__ == "__main__":
     spider = SimpleAsyncSpider(max_concurrent=1)
-    results = asyncio.run(spider.run_tasks())
-    for r in results:
-        print(r)
-    print(results)
-    print("职位数：", len(results))
+    try:
+        results = asyncio.run(spider.run_tasks())
+        for r in results:
+            print(r)
+        print(results)
+        print("职位数：", len(results))
+    finally:
+        asyncio.run(spider.close())

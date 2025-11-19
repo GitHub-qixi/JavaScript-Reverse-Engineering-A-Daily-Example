@@ -1,6 +1,31 @@
-req = function(lat_lng, num){
-
-    // console.log(get_max_min(c, num))
-    return 10;
+function getEnv(proxy_array) {
+    for (var i = 0; i < proxy_array.length; i++) {
+        handler = `{\n
+            get: function(target, property, receiver) {\n
+                   console.log('方法：get','    对象：${proxy_array[i]}','    属性：',property,'    属性类型：',typeof property,'    属性值类型：',typeof target[property]);
+                   return target[property];
+            },
+            set: function(target, property, value, receiver){\n
+                    console.log('方法：set','    对象：${proxy_array[i]}','    属性：',property,'    属性类型：',typeof property,'    属性值类型：',typeof target[property]);
+                    return Reflect.set(...arguments);
+            }
+        }`;
+        eval(`
+            try {
+                ${proxy_array[i]};
+                ${proxy_array[i]} = new Proxy(${proxy_array[i]}, ${handler});
+            } catch (e) {
+                ${proxy_array[i]} = {};
+                ${proxy_array[i]} = new Proxy(${proxy_array[i]}, ${handler});
+            }
+        `)
+    }
 }
-module.exports = req
+let window = global;
+let navigator = {};
+
+getEnv(["window","navigator"])
+
+// ===== 测试 =====
+window.aaa;          // get
+navigator.bbb = 123; // set
