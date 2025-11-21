@@ -54,7 +54,7 @@ def get_cna():
     proxy_config = get_requests_proxies()
     response = requests.get(
         f"https://log.mmstat.com/eg.js?t={timestamp}",
-        proxies=proxy_config,
+        # proxies=proxy_config,
         verify=False,
         timeout=30
     )
@@ -76,7 +76,7 @@ def get__m_h5_tk():
     response = requests.get(
         url,
         headers=headers,
-        proxies=proxy_config,
+        # proxies=proxy_config,
         verify=False,
         timeout=30
     )
@@ -98,7 +98,7 @@ class SimpleAsyncSpider:
         self.proxy_config = get_httpx_proxies()
         self.client = AsyncClient(
             verify=False,
-            proxy=self.proxy_config,
+            # proxy=self.proxy_config,
             timeout=30.0
         )
         self.semaphore = asyncio.Semaphore(max_concurrent)  # 并发控制
@@ -308,7 +308,8 @@ class SimpleAsyncSpider:
                 self.proxy_config= get_httpx_proxies()
                 while True:
                     if self.proxy_config in self.proxy:
-                        self.proxy_config = get_httpx_proxies()
+                        # self.proxy_config = get_httpx_proxies()
+                        pass
                     else:
                         break
                 self.client = AsyncClient(
@@ -361,7 +362,7 @@ class SimpleAsyncSpider:
 
 
 if __name__ == "__main__":
-    spider = SimpleAsyncSpider(max_concurrent=1)
+    spider = SimpleAsyncSpider(max_concurrent=5)
     try:
         results = asyncio.run(spider.run_tasks())
         for r in results:
