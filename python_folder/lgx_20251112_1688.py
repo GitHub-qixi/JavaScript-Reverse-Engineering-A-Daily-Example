@@ -362,7 +362,7 @@ class SimpleAsyncSpider:
 
 
 if __name__ == "__main__":
-    spider = SimpleAsyncSpider(max_concurrent=5)
+    spider = SimpleAsyncSpider(max_concurrent=10)
     try:
         results = asyncio.run(spider.run_tasks())
         for r in results:
