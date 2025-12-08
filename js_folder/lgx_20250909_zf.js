@@ -1,4 +1,4 @@
-async function main(data) {
+module.exports = async function main(data) {
     "use strict";
     const encoder = new TextEncoder();
 
