@@ -1,4 +1,11 @@
-# -*- coding: UTF-8 -*-
+# -*- coding: UTF-8 -*-、
+"""
+@Project ：JavaScript-Reverse-Engineering-A-Daily-Example
+@File    ：lgx_20250909_zf.py
+@Author  ：lgx
+@Date    ：2025/9/10 9:57
+@Desc    ：哲风壁纸，未添加IP，一个IP应该只能下载五张
+"""
 import json
 from urllib.parse import urlparse, unquote
 from lxml import html
