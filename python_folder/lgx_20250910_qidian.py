@@ -70,5 +70,61 @@ def login():
     response = requests.get('https://ptlogin.yuewen.com/login/login', params=params, cookies=cookies, headers=headers)
     return response.text
 
+
+def get_sess():
+    import requests
+
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+        "Cache-Control": "no-cache",
+        "Pragma": "no-cache",
+        "Referer": "https://passport.yuewen.com/",
+        "Sec-Fetch-Dest": "script",
+        "Sec-Fetch-Mode": "no-cors",
+        "Sec-Fetch-Site": "cross-site",
+        "Sec-Fetch-Storage-Access": "active",
+        "sec-ch-ua": "\"Chromium\";v=\"142\", \"Google Chrome\";v=\"142\", \"Not_A Brand\";v=\"99\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\""
+    }
+    url = "https://turing.captcha.qcloud.com/cap_union_prehandle"
+    params = {
+        "aid": "1600000770",
+        "protocol": "https",
+        "accver": "1",
+        "showtype": "popup",
+        "ua": "TW96aWxsYS81LjAgKFdpbmRvd3MgTlQgMTAuMDsgV2luNjQ7IHg2NCkgQXBwbGVXZWJLaXQvNTM3LjM2IChLSFRNTCwgbGlrZSBHZWNrbykgQ2hyb21lLzE0Mi4wLjAuMCBTYWZhcmkvNTM3LjM2",
+        "noheader": "1",
+        "fb": "1",
+        "aged": "0",
+        "enableAged": "0",
+        "enableDarkMode": "0",
+        "grayscale": "1",
+        "clientype": "2",
+        "cap_cd": "",
+        "uid": "",
+        "lang": "zh-cn",
+        "entry_url": "https://passport.yuewen.com/",
+        "elder_captcha": "0",
+        "js": "/tcaptcha-frame.41053d6b.js",
+        "login_appid": "",
+        "wb": "1",
+        "subsid": "1",
+        "callback": "_aq_930380",
+        "sess": ""
+    }
+    response = requests.get(url, headers=headers, params=params)
+
+    return response.text
+
+def pass_captcha():
+    # 下载验证码
+    # 识别验证码
+    # 发包
+    # 接着发送登录包
+    pass
+
+
 if __name__ == '__main__':
     print(login())
