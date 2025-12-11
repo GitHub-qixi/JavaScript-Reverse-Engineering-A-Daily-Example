@@ -765,7 +765,7 @@ function main(public_module) {
     var rsa = new RSAKey();
     // public_module = "CC11740869A1B1BB93F18A872196C5F5AA0FDB48D4D60C70938E99C95AE83F02A67EF4D2E2ADAE09BAB169ED1E1AE50A31170163B36B9C742843A72BC30CD3D42D51033CFA2A3BD6CF1A9C331A0D6054AB3DEF984B6C4B5B28F26E57A300FE6A49BDFF1111299F9784177F8DFFE25B2AED2EC68B0467E98319CD94B54E8F895F"
     rsa.setPublic(public_module, "10001");  // 生成公钥
-    var encrypt_password = rsa.encrypt('password');   // 加密数据
+    var encrypt_password = rsa.encrypt('54yigeren');   // 加密数据
     return encrypt_password;
 }
 
