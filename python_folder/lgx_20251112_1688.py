@@ -19,42 +19,13 @@ import json
 import demjson3
 
 
-proxies = {
-    "proxyList": [
-        "116.208.192.138:19612",
-        "36.25.243.10:21208"
-    ],
-    "password": "uy4550fk",
-    "username": "d2571944370"
-}
 
-def get_proxy():
-    """随机选择一个代理并格式化"""
-    proxy = random.choice(proxies["proxyList"])
-    username = proxies["username"]
-    password = proxies["password"]
-    return f"http://{username}:{password}@{proxy}"
-
-def get_requests_proxies():
-    """为requests库生成代理配置"""
-    proxy_url = get_proxy()
-    return {
-        'http': proxy_url,
-        'https': proxy_url
-    }
-
-def get_httpx_proxies():
-    from httpx import Proxy
-    """为httpx库生成代理配置"""
-    proxy_url = get_proxy()
-    return proxy_url
 
 def get_cna():
     timestamp = str(int(time.time() * 1000))
-    proxy_config = get_requests_proxies()
+
     response = requests.get(
         f"https://log.mmstat.com/eg.js?t={timestamp}",
-        # proxies=proxy_config,
         verify=False,
         timeout=30
     )
@@ -72,11 +43,9 @@ def get__m_h5_tk():
         'referer': "https://s.1688.com/",
     }
 
-    proxy_config = get_requests_proxies()
     response = requests.get(
         url,
         headers=headers,
-        # proxies=proxy_config,
         verify=False,
         timeout=30
     )
@@ -95,10 +64,8 @@ def decrypt(_m_h5_tk, current_timestamp, data, appkey="12574478"):
 class SimpleAsyncSpider:
     def __init__(self, max_concurrent=5):
         # 为异步客户端配置代理
-        self.proxy_config = get_httpx_proxies()
         self.client = AsyncClient(
             verify=False,
-            # proxy=self.proxy_config,
             timeout=30.0
         )
         self.semaphore = asyncio.Semaphore(max_concurrent)  # 并发控制
@@ -362,7 +329,7 @@ class SimpleAsyncSpider:
 
 
 if __name__ == "__main__":
-    spider = SimpleAsyncSpider(max_concurrent=10)
+    spider = SimpleAsyncSpider(max_concurrent=20)
     try:
         results = asyncio.run(spider.run_tasks())
         for r in results:

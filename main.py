@@ -1,232 +1,39 @@
-# import hashlib
-# import json
-# import re
-# import time
-# from typing import Dict, Any, Optional
-#
-# import execjs
-# import httpx
-# from loguru import logger
-#
-# """
-# 使用说明：
-# 1.1688加密的接口几乎都是用的sign参数配合cookie进行鉴权
-# 2.sign参数生成需要4个参数，分别是_m_h5_tk、毫秒时间戳、app_key、请求参数data数据
-# 3.请求时带上生成的sign值和用来生成sign的时间戳即可
-# 4.有部分接口没有用sign进行鉴权，使用的是_tb_token_参数，这个值可以通过接口获取并且在初始化的cookie中
-# """
-#
-# JS_VERSION = '2.7.0'
-# APP_KEY = '12574478'
-#
-# headers = {
-#     'cookie': '',
-#     'referer': 'https://sycm.1688.com/ms/home/home?dateRange=2024-04-01%7C2024-04-30&dateType=month',
-#     'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 '
-#                   'Safari/537.36 Edg/121.0.0.0',
-# }
-#
-#
-# def get_milliseconds_timestamp() -> int:
-#     return int(time.time() * 1000)
-#
-#
-# def md5_string(input_string):
-#     byte_data = input_string.encode('utf-8')
-#     md5_hash = hashlib.md5()
-#     md5_hash.update(byte_data)
-#     return md5_hash.hexdigest()
-#
-#
-# def jsonp_to_json(jsonp_data: str) -> Dict[str, Any] | None:
-#     try:
-#         match = re.match(r'.*?({.*}).*?', jsonp_data, re.S)
-#         if match:
-#             json_str = match.group(1)
-#             return json.loads(json_str)
-#         else:
-#             raise ValueError('Invalid JSONP format')
-#     except (json.JSONDecodeError, re.error):
-#         raise ValueError('Invalid Input')
-#
-#
-# def cookies_str_to_dict(cookies_str: str) -> Dict[str, str]:
-#     cookies_dict = {}
-#     if cookies_str:
-#         cookies_list = cookies_str.split('; ')
-#         for cookie in cookies_list:
-#             key, value = cookie.split('=', 1)
-#             cookies_dict[key] = value
-#     return cookies_dict
-#
-#
-# def dict_to_cookies_str(cookies_dict: Dict[str, str]) -> str:
-#     cookie_str = '; '.join([f"{key}={value}" for key, value in cookies_dict.items()])
-#     return cookie_str
-#
-#
-# def update_cookie(cookie_list) -> Dict[str, str]:
-#     cookies_dict = cookies_str_to_dict(headers.get('cookie', {}))
-#     for cookie in cookie_list:
-#         cookies_dict[cookie['name']] = cookie['value']
-#
-#     # 更新headers中的cookie
-#     new_cookie = dict_to_cookies_str(cookies_dict)
-#     headers['cookie'] = new_cookie
-#     return headers
-#
-#
-# def get_sign_params(_m_h5_tk: str, data: str) -> Dict[str, Any]:
-#     """
-#     生成API请求所需的签名参数。
-#
-#     参数:
-#     _m_h5_tk (str): 存在cookie中，也可通过请求接口生成。
-#     data (str): 请求数据中的data参数值。
-#     """
-#     current_timestamp = get_milliseconds_timestamp()
-#     pre_sign_str = f'{_m_h5_tk.split("_")[0]}&{current_timestamp}&{APP_KEY}&' + data
-#     sign_js_path = './sign.js'
-#     sign = execjs.compile(open(sign_js_path).read()).call('sign', pre_sign_str)
-#     # sign = md5_string(pre_sign_str)
-#     return {"sign": sign, "t": current_timestamp}
-#
-#
-# async def get_tb_token() -> None:
-#     params = {
-#         'group': 'tao',
-#         'target': 'https://work.1688.com/home/unReadMsgCount.htm?tbpm=1&callback=jQuery0',
-#     }
-#     async with httpx.AsyncClient() as client:
-#         timeout = httpx.Timeout(60.0, connect=60.0)
-#         response = await client.get('https://login.taobao.com/jump', params=params, headers=headers,
-#                                     timeout=timeout, follow_redirects=False)
-#         cookies = response.cookies
-#         cookies_list = [{"name": k, "value": v} for k, v in cookies.items()]
-#         update_cookie(cookies_list)
-#
-#
-# async def get_cna() -> None:
-#     async with httpx.AsyncClient() as client:
-#         timeout = httpx.Timeout(60.0, connect=60.0)
-#         timestamp = str(int(time.time() * 1000))
-#         response = await client.get(f"https://log.mmstat.com/eg.js?t={timestamp}", headers=headers, timeout=timeout)
-#         cookies = response.cookies
-#         cookies_list = [{"name": k, "value": v} for k, v in cookies.items()]
-#         update_cookie(cookies_list)
-#
-#
-# async def api_request(
-#         req_type: str,
-#         api: str,
-#         params: Optional[Dict[str, Any]] = None,
-#         data: Optional[str] = None,
-#         req_body: Optional[Dict[str, Any]] = None,
-#         _m_h5_tk: Optional[str] = 'undefined'
-# ) -> Dict[str, Any] | str | None:
-#     """
-#     用于发送API请求并获取响应数据
-#     参数:
-#     api (str): 请求的API地址。
-#     params (Dict[str, Any]): 请求参数字典，注意请求参数中的t需要严格和用来签名获取sign的时间戳一致，否则鉴权失败。
-#     data (str): 用于生成签名的数据。
-#     _m_h5_tk (Optional[str]): 用于签名的参数值，来自响应cookie，如果未提供则默认为'undefined'。
-#     """
-#     async with httpx.AsyncClient() as client:
-#         timeout = httpx.Timeout(60.0, connect=60.0)
-#         sign_dict = get_sign_params(_m_h5_tk, data)
-#
-#         if _m_h5_tk == 'undefined':
-#             logger.info(f"初始化sign参数: {sign_dict}")
-#         else:
-#             logger.info(f"获取sign参数: {sign_dict}")
-#
-#         # 添加签名参数到请求参数中
-#         params['t'] = sign_dict['t']
-#         params['sign'] = sign_dict['sign']
-#
-#         if req_type == 'POST':
-#             req_body['data'] = data
-#             response = await client.post(api, data=req_body, params=params, headers=headers, timeout=timeout)
-#         else:
-#             response = await client.get(api, params=params, headers=headers, timeout=timeout)
-#
-#         # 如果是首次请求，需要从响应中获取_m_h5_tk和_m_h5_tk_enc
-#         if _m_h5_tk == 'undefined':
-#             cookies = response.cookies
-#             cookies_list = [{"name": k, "value": v} for k, v in cookies.items()]
-#             _m_h5_tk = cookies.get('_m_h5_tk', '')
-#             update_cookie(cookies_list)
-#             logger.info(f"获取token参数: {dict(cookies)}")
-#             return _m_h5_tk
-#
-#         content = response.text
-#         if content.startswith('{'):
-#             return response.json()
-#         else:
-#             return jsonp_to_json(content)
-#
-#
-# async def fetch_company_data(store_id: str) -> Dict[str, Any] | None:
-#     """
-#     获取1688店铺企业信息。
-#
-#     参数:
-#     data (str): 请求所需的数据，通常为JSON格式的字符串。
-#
-#     返回:
-#     Dict[str, Any] | None: 解析后的JSON数据，如果请求失败则为None。
-#     """
-#
-#     # 请求参数中data对应的数据
-#     data = '{"componentKey":"wp_pc_shop_basic_info","params":"{\\"memberId\\":\\"' + store_id + '\\"}"}'
-#
-#     params = {
-#         'jsv': JS_VERSION,
-#         'appKey': APP_KEY,
-#         't': '',
-#         'sign': '',
-#         'api': 'mtop.alibaba.alisite.cbu.server.pc.ModuleAsyncService',
-#         'v': '1.0',
-#         'type': 'jsonp',
-#         'valueType': 'string',
-#         'dataType': 'jsonp',
-#         'timeout': '10000',
-#         'callback': 'mtopjsonp1',
-#         'data': data
-#     }
-#
-#     # API请求地址
-#     api = 'https://h5api.m.1688.com/h5/mtop.alibaba.alisite.cbu.server.pc.moduleasyncservice/1.0/'
-#
-#     # 首次请求，获取_m_h5_tk
-#     _m_h5_tk = await api_request('GET', api, params, data)
-#
-#     # 使用获取到的_m_h5_tk发送实际的数据请求
-#     response_data = await api_request('GET', api, params, data, _m_h5_tk=_m_h5_tk)
-#     logger.info(f"返回数据:{response_data}")
-#     return response_data
-#
-#
-# async def init() -> None:
-#     # 初始化cookies参数值
-#     await get_cna()
-#     await get_tb_token()
-#
-#
-# if __name__ == '__main__':
-#     import asyncio
-#
-#     # 示例：请求1688店铺企业信息接口获取店铺信息
-#     member_id = 'b2b-22133374292418351a'  # 店铺ID
-#     asyncio.run(init())
-#     asyncio.run(fetch_company_data(member_id))
+import requests
 
-# from urllib.parse import quote
-# keywords = quote("女装")
-# print(keywords)
 
-#
+headers = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+    "Accept-Encoding": "gzip, deflate, br, zstd",
+    "pragma": "no-cache",
+    "cache-control": "no-cache",
+    "bx_et": "gvSnjF9qGw8QtwF9WGtQ8grOwM4tdHtW1_nJw3dz7CR12wd8Ru2ksL0ra0WyZ_f91BQ8FJTPsppEzbRy4hlwHKuETTSJUgf6YU_pwBdkqT10BSEYD96BVHPYMohNMNqWDDkEwQlZ73ple-d5q96BV3ktarQNdujq6kKe4_-w7KpJ4D8PaCuw1L9rTLoUIRA6Fpoe82JabLpjT3-PaOyMFCJe4e5PQxwb8BsPbGPR-VTy9_JVjpYHgO4j40vEDeO2jCizgGvnGIWes0oygOHfuOXLtm69ATfDH6EZxsXVUitd28gwOGvctUjTeVvOkO_ypGySJCCCQMLNY8HvCa51qHKmUkWMxBYVYFDUdsWGUZLGX-rXxHRFyH6-nWBGx6BCjTHr7HxdSEjH0oGewNBcqLj7Nlfc3TSXvgeS7BsMUgRq7q7DV09aeGuSPeJ6IIeF_80vIDd7ER2iu8TeCpOYIR0SPeJ6IIegIqrW8d9BM",
+    "sec-ch-ua-platform": "\"Windows\"",
+    "bx-pp": "78623a63616639336437383238613138366636613164653035643661393861313339653a307c307c617c313736363332313737343832377c6d64357c7177656173647a7863677c317c317c7c55495a47554863415a456342727649537c303a55495a47554863415a456342727649533a303a6363323839613037306266613561623532663365633964336533353239393232656539666463653031326136633963666137363466366464386165326365636163306333646532356133323265346133626461663864393431656631346662383a307c44526c314742344d436b51354b79787a426c5245616d4d32576e784953534e4d5455704f4168354d5358427a52413d3d7c62397a4f49644c69365645434164396f5538724137706b33",
+    "sec-ch-ua": "\"Google Chrome\";v=\"143\", \"Chromium\";v=\"143\", \"Not A(Brand\";v=\"24\"",
+    "sec-ch-ua-mobile": "?0",
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "sec-fetch-dest": "empty",
+    "referer": "https://detail.1688.com/offer/986840175457.html",
+    "accept-language": "zh-CN,zh;q=0.9",
+    "priority": "u=1, i"
+}
+cookies = {
+    "arms_uid": "f8cec0cc-f18a-4979-a94e-cf4b6e4387bb",
+    "cna": "b9zOIdLi6VECAd9oU8rA7pk3",
+    "tfstk": "g0sjjwmdZjcfgcttCE2rNlexCHK1h8reDA9OKOnqBnKvCc6h1t-NBE3-eKAP0IW2D1g1O69wMqntyYpHBKhvHCn-wQ1xbE5Nfam1KOj4nhyDmtxMXWPUYG6cnh20ZFEaLQEREphxWz8Y5EbHDWPUYkzxehNbTtScL5FWIQpvBKLTFQp6wm3O6IL-wp9HXhC9M3dJQKitHEnxw89MwCK9X1K8FdRJ6xsUNL4XMtwUXtABU-WOHQitXiEMlBtS7coNVKTfXtdWULSWhEOp5sRPziCPBiSDrShXjT7C1NCTGmJl8sSDzZG81BQViixcbWuwqZCVVEXuOmAfysf90MeESLY6GaIvPAnOFnO1tN1bGqAAu_THeUH_xL5ewtjAPRcRH6RXDLLzvJ6JWaSD-iP-cHQh3n7O6Si2Ew5VmU7jGgRnYBMt2VMW-c9WT8wSSVYSi1Agk_M1HEpkUMy7FjgMkLvWT8wSSVYvEL8UF8GjS"
+}
+url = "https://detail.1688.com/offer/page/detail.htm/_____tmd_____/slide"
+params = {
+    "slidedata": "{\"a\":\"X82Y__0e1748d45e9398849fd9ba9e6eb0c705\",\"t\":\"f6843ea8998ab5e58dd889506546c0e2\",\"n\":\"234!5YveKDa4eeP4mKAs7eW4ykCT48zJRd8FTTr55qiMD9dRMylkWqLZJ9XCiiEkfQCNgMUtt3oKnZXSue0fL5YiRX/ogZGEy4rBJ8njG3gIigqYHNnsR/3QyS69Wg7xRCuRd7XWIZNQg5I/I2XE1pc0zjFQxFKlIVL5wB35B5yirXRyYSw99kkcutnNpyPL7HFe85HWkRoqrRgcR/yf/pY/Co4gDdChT6hOcwDfZ7xTUxdN+BvHc0Q8dGWJEmx12AmFJOp7NO38ByWryO4WCfzeLz7T0FFo8Gd+sELZn3UH9AJ7hwNAOHcOCdeImgU5OoYNirLZZ3wH9idThpoZnkp/cAjenL5cQCyN7scZn3UH924pl7uZnks/c24HeZoHOQeNhstZZ3wd9iJTCP2ZQkksgsJH+nodOQPNhs5lZH+d9iyZCvv+/kp/csrEePCHQQVmCrcZZ3UH3s6Hwe4tOa2vgs5TZ3oHQQLihxWZZ06H5y+thLZZQks/cs47VsJOftDxhx4TZ3UH9BdomJwZQllsRMF3+ao73CVQvQqZf3pC9AJThLoZQkpvcs5zbTQAsGNuBaPBSLUH9AJ7hIZZ3MlOc247nZodLV4s4fJ6ePkwdwVqss91BDPrtjXvaAmMWz5RHdrQXKlf+ZkSPjtTAE/SajN2fTmzDNcY2xY98phaJFxbU4tTVOg9aFrk+matOJlmKUoAirqwdQnp2e4+PjfyeZNAWRmqtqvqEwEUPrhpW7ORUHDEGzcb57eG4pCT+NvyE1J1SjqAmjqSpWItFuciE1rGfHGuO0cTKbmkyub1zzxBukr5ACJ4MGV6GfgHXBjR48cga/Jdsi70WS3aL9kUAxQQwXplMJ6kx9I7Te54quhqDkDOTOyWGSgoRs5R13B4X1qBdmxkqfUuAQqh6ocK0+KCQMyfONAWtD3bMFoFX9u8lQs20hhzjBC97DZU0E2Y6iRLyq0yq+UfLfoWKUL+pN0jfVIriZZ2elIjYNvkaIXpqtPaQ2F3RNAqRHtE5Qi5JLTevyUB1GJDmoUGNMSHV1CxURelxFr/EZ1oQqBAN49H/uYDpv0KXN7Dy+K6uA6l80dMnXv9HMpGlVlX9OSDfOkynLWCkVcMYNxuFSYPT4lx5ErhB3vkiQq4e4UITd74BqOUn9LhSIzInet8RNyn+L3YHqvJuAV5SiRfsqFhnwZKrsrfPIen8jdMW2IaotTEu8yP4/ijD5s0hzpaYRu+q0Dc74Yos1yEwYL9q5Vird1XJI9EinfjqS4MNEx4qDzdOQvUdvxMfAirS6wZcgfEkUo39aaK9XRHcXn+VAV8wWEU61KtsirZiapcbWEHhPGfqfGZ2j2LbgLNXGSqP/LpfHxnTvLz/rGLXxQOS0/cCaASTvxvKno32ndfBxDhI4GOptNlbUfhBsBTL8DDXc2Lh2AmPo0s+B0780pypqNJkoGRIF9cX2T23dCihSb7XIPK7bxEx2fxwWfhATm7K/IDVL5BneauD9P8UnMTrEvf6u6RvJflPkUjLmWQs46DsTwbw3i01CsPcVawVEUf6usDBWgMLEIKqsUNVh8tf6DlDkSv1ZupDju+U5R3rP/yJ4RFC00+aCayuo66WoEdZVUUg3vLtJ==\",\"p\":\"{\\\"ncbtn\\\":\\\"17|456.20001220703125|41.60000228881836|29.600000381469727|456.20001220703125|485.800012588501|17|58.60000228881836\\\",\\\"umidToken\\\":\\\"T2gASFglrpps18F_cL8Uzyb4QJm9UKINWwl8jwzpdvAx6c_FYKylbk3cV9Kxn-ZnoJE=\\\",\\\"ncSessionID\\\":\\\"63ff71cb76c\\\",\\\"et\\\":\\\"1\\\"}\",\"scene\":\"register\",\"asyn\":0,\"lang\":\"cn\",\"v\":1}",
+    "x5secdata": "xg8ed3e6ce60c583b7jaf6843ea8998ab5e58dd889506546c0e21766321774a-1109984729a88757878abazc2aaa33bd995a39c164aa332069e9081e4dd0b2b__bx__detail.1688.com:443/offer/page/detail.htm",
+    "ppt": "2",
+    "_rand": "PEEMQY8q9K1rADv8LNrx9wKJ97PVSyavm-mCuckGaUnMiefBqNfLJHzvFke3kTIa5VRZaseEv8qhzynJjV7QytYDBWUL6LXayaGGiy3Ia_CUw3Go",
+    "landscape": "1",
+    "ts": "1766321787299",
+    "v": "00613714607521475"
+}
+response = requests.get(url, headers=headers, cookies=cookies, params=params)
 
-import time
-print(time.time()*1000)
+print(response.text)
+print(response)
