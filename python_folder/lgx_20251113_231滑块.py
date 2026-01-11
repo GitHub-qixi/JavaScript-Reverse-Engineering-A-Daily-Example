@@ -25,7 +25,14 @@ def init_browser():
     """初始化浏览器和加密函数（只执行一次）"""
     global browser, encrypt_function
     p = sync_playwright().start()
-    browser = p.chromium.launch(headless=True, args=["--no-sandbox"])
+    browser = p.chromium.launch(
+        executable_path="C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",  # Windows 示例
+        headless=False,  # 显示浏览器窗口（True 为无头模式）
+        args=[
+            "--start-maximized",  # 启动时最大化窗口（可选）
+            # "--user-data-dir=C:\\Users\\你的用户名\\AppData\\Local\\Google\\Chrome\\User Data",  # 复用本地用户数据（登录状态、缓存等）
+        ]
+    )
     context = browser.new_context()
     page = context.new_page()
     page.goto("https://www.1688.com/")
@@ -67,13 +74,14 @@ def get_capcha():
         'Cookie': ""
     }
 
-    response = requests.get(url, headers=headers)
+    response = requests.get(url, headers=headers,verify=False)
 
     text = response.text
     start = text.find("window._config_ = ") + len("window._config_ = ")
     end = text.find("};", start) + 1  # 找到结尾的 `];`
     json_str = text[start:end].strip()
     data = demjson3.decode(json_str)
+    logger.info(f"响应为：{response.text}")
     return data
 
 
@@ -89,7 +97,7 @@ def get_bx_pp(data):
 def get_bx_et():
     et_list = ["gvSnjF9qGw8QtwF9WGtQ8grOwM4tdHtW1_nJw3dz7CR12wd8Ru2ksL0ra0WyZ_f91BQ8FJTPsppEzbRy4hlwHKuETTSJUgf6YU_pwBdkqT10BSEYD96BVHPYMohNMNqWDDkEwQlZ73ple-d5q96BV3ktarQNdujq6kKe4_-w7KpJ4D8PaCuw1L9rTLoUIRA6Fpoe82JabLpjT3-PaOyMFCJe4e5PQxwb8BsPbGPR-VTy9_JVjpYHgO4j40vEDeO2jCizgGvnGIWes0oygOHfuOXLtm69ATfDH6EZxsXVUitd28gwOGvctUjTeVvOkO_ypGySJCCCQMLNY8HvCa51qHKmUkWMxBYVYFDUdsWGUZLGX-rXxHRFyH6-nWBGx6BCjTHr7HxdSEjH0oGewNBcqLj7Nlfc3TSXvgeS7BsMUgRq7q7DV09aeGuSPeJ6IIeF_80vIDd7ER2iu8TeCpOYIR0SPeJ6IIegIqrW8d9BM",
                'nosgn']
-    return et_list[0]
+    return et_list[1]
 
 def get_bx_ua():
     """
@@ -105,7 +113,8 @@ def decrypt(data):
     slidedata = {
         "a": data['NCAPPKEY'],
         "t": data['NCTOKENSTR'],
-        "n": get_bx_ua(),
+        # "n": get_bx_ua(),
+        "n": "234!5jXeKVjjeeP4RjQJYeWg6M4M48zJRd8FTTr55qiMD9dRMylkWqC85uYz1neN/6upfW8Zcj7oEfhiWqVtg59eNJCXNnjGyEvqkuj0sor/gX7EveuksvS5yrrIOquoZEvNpv5du3SoxJ06fs7THZqsBjm2RDROcMxE1297WtHNSTP/o1+3jjA0upYRKweM2CkcDtQ1bvB1EvW8vEcL1lN1aEWGLb5swh4XBCf8EOuuLRSRbhPEWwAhWXA4zycWkq+KewP4YSGjxdXupY3TMygE1nuugRu799UzBpu1s1zk5eUAI39lZdShGpiY1ajtFGd+rO3Zn3UH9AJ7hwN+OUcOCdeImgU5OQJNirLZZ3wH9idThpoZnkp/cAjenL5cQCyN7scZn3UH924pl7uZnks/c24HeIoHOQYNhstZZ3wd9iJTCP2ZQkkwgsXH+lodOQ5Nhs5lZHHd9iyoCvr+8Lp/csr3ePtHQQVmCr2ZZ3UH3sdHPV45Oauvgs5TZ3oHQQLihxWZZ06dQQIhhLZZQks/cs47VsJOftDxhx4TZ3UH9BdoTPCZQGkwFsLWe9o73CVQvQqZf3pC9AJThLoZQkpvcs5zbTQ4w8Nr/agBSLUH9AJ7hIZZqfqBc247nZodLV4s4fJ6ePkwdwVqss91BDPrtjXvaAmMWz5RHdrQXKlf+ZkSPjtTAE/SajN2fTmzDNcY2xY98phaJFxbU4tTVOg9aFrk+matOJlmKUoAirqwdQnp2e4+PjfyeZNAWRmqtqvqEwEUPrhpW7ORUHDEGzcb57eG4pCT+NvyE1J1SjqAmjqSpWItFuciE1rGfHGuO0cTKbmkyub1zzxBukr5AcO4F1j1/9gHXBjR48cga/Jdsi70WS3aS41p1HPxo/jnc6pjaZugkFiFyAqX9p1Fh9iIrBWdZOtYSM+plIeCU0aZj3nXfLGOrQNMB4D5Oa2mGefEFkv1yeKRW26l4BlEc8Zlr5U+G7XITQ31vrD6oPDrnbcKQI/EhpoZWi1pmRi3igf7ikwSkGqWn7uyUcju+ajxy02rmrEgumer3oIwiKRAOakhabJjeqTnNzvKoRxB5/18aJ9ozlHo+VGn133YOsvsgJFEyQzxIGh2Pzk4xtILxrkU8mlmi/sb2S9R+EXU4ilddfHxHzcuBtENSuzSNvZ3uBmb/gPjCfZoJFgwYkv7mb67jFijbIS0HzTA7Rk/NO9OLzHxDcq2B9u/O14r3i7y4l/TJGUkYDDoPErXWykcq7RLNA8Yg5zfk9SrrXHPQI/ljHuPIvdzXqGJwkV3M5zO03VE4aUlki1Uhqg/z3vtwVo1qzg/GBQSlKQtIgZ3x5J81WUtao+r/KaJlTeKu5+V8rFrXxuV16sXqiuMGwMt2MmaszhtF0KMqN29IuwB14ouKxmqVUiR+d9LHfBRC7OudwU1Lk6AL8HwuoW3VAGnFttaH7bbqj8YODV3Sc9AvOjLQhG6u0H5efizH80YVfFbr59veeWOIPK+Nd8ykfxQtrjRbRL3Ee+d5M53GZnyW8BVASi3psYrDB4hkoKOf8+kiSMQaMf++Hr/7/jpOeXnlDesiLf5dPFyXaRBCtp5YJn7wjwMLiWu",
         # 后面固定
         "p": "{\"ncbtn\":\"17|456.20001220703125|41.60000228881836|29.600000381469727|456.20001220703125|485.800012588501|17|58.60000228881836\",\"umidToken\":\"T2gASFglrpps18F_cL8Uzyb4QJm9UKINWwl8jwzpdvAx6c_FYKylbk3cV9Kxn-ZnoJE=\",\"ncSessionID\":\"63ff71cb76c\",\"et\":1}",
         "scene": "register",

@@ -272,7 +272,6 @@ class SimpleAsyncSpider:
             except Exception as e:
                 logger.error(f"解析数据失败: {e}")
                 self.proxy.append(self.proxy_config)
-                self.proxy_config= get_httpx_proxies()
                 while True:
                     if self.proxy_config in self.proxy:
                         # self.proxy_config = get_httpx_proxies()

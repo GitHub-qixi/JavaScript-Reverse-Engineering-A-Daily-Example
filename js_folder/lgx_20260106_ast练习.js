@@ -1,3 +1,9 @@
+const a = 3;
+let string = "hello";
+for (i=0;i<a;i++){
+    string+="world";
+}
+console.log("string",string)
 var _0xbjiade8 = "5|4|3|1|2|0"["split"]('|'), _0x454124 = 0;
 
 while (true) {
