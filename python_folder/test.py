@@ -32,7 +32,7 @@ class Detail(object):
     def request_body(self):
         url = 'https://detail.1688.com/offer/643272204627.html'
         self.page.get(url)
-        time.sleep(1000)
+        time.sleep(100000)
         res = self.page.listen.wait()
         pattern = r'window\.__INIT_DATA\s*=\s*(\{.*?\})\s*</script>'
         match = re.search(pattern, res.response.body)
