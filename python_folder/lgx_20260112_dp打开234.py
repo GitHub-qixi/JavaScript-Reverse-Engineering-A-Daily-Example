@@ -12,6 +12,7 @@ import time
 import re
 import random
 import datetime
+from loguru import logger
 
 
 class Detail(object):
@@ -40,27 +41,11 @@ class Detail(object):
     def request_body(self):
         url = 'https://detail.1688.com/offer/643272204627.html'
         self.page.get(url)
-        time.sleep(100000)
-        res = self.page.listen.wait()
-        pattern = r'window\.__INIT_DATA\s*=\s*(\{.*?\})\s*</script>'
-        match = re.search(pattern, res.response.body)
-        try:
-            json_data = match.group(1)
-            dict_data = json.loads(json_data)
-            temp_model = dict_data.get('globalData').get('tempModel')
-            print(datetime.datetime.now())
-            print(temp_model)
-        except Exception as e:
-            print(e)
-            self.slide()
-            if self.page.wait.eles_loaded("#recyclerview"):
-                print('过滑动成功')
-            elif self.page.wait.eles_loaded("#nc_1_refresh1"):
-                print('滑动失败')
-                # 需要继续处理.......
-            elif self.page.wait.eles_loaded("#login-form"):
-                print('需要登陆/换IP')
-                # 需要继续处理.......
+        time.sleep(10)
+        logger.info("处理完毕...")
+
+        print("cookie为：",self.page.cookies().as_dict())
+        print("cookie为：",self.page.cookies().as_str())
 
     def run(self):
         for i in range(1, 100000):
