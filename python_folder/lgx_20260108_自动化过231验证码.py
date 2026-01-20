@@ -11,8 +11,11 @@ import time
 import random
 from loguru import logger
 from DrissionPage import Chromium, ChromiumOptions
-from sympy.physics.quantum.qasm import get_index
-
+import requests
+import tempfile
+from PIL import Image
+import base64
+import io
 
 class DrissionHandler:
     def __init__(
@@ -44,18 +47,76 @@ class DrissionHandler:
         self.page = self.browser.latest_tab  # 获取最新标签页
         self.cookies = {}
 
-    def predict_base64(b64_image,username='yexiaoxuan', password='Jfb38709672', typeid='16' , imageback_path=None, timeout=60, retries=3):
+
+
+
+    def merge_images_to_base64(self,img1_path, img2_path):
+        """
+        纵向合并两张图片，并将结果转换为 Base64 字符串打印出来，不保存文件。
+        """
+        # 1. 打开图片 (保持不变)
+        # 如果图片有透明通道，建议转换为 'RGBA'，这里为了兼容性先保持原样
+        img1 = Image.open(img1_path)
+        img2 = Image.open(img2_path)
+
+        # 2. 计算新图片的尺寸 (保持不变)
+        max_width = max(img1.width, img2.width)
+        total_height = img1.height + img2.height
+
+        # 3. 创建新画布 (保持不变)
+        # 使用 RGB 模式和白色背景 (255, 255, 255)
+        new_img = Image.new('RGB', (max_width, total_height), (255, 255, 255))
+
+        # 4. 粘贴图片 (保持不变)
+        # 如果需要第二张图居中，可以使用下面的计算方式替代:
+        # x_offset_2 = (max_width - img2.width) // 2
+        # new_img.paste(img2, (x_offset_2, img1.height))
+        new_img.paste(img1, (0, 0))
+        new_img.paste(img2, (0, img1.height))
+
+        # ================= 修改重点 =================
+
+        # 5. 创建一个内存缓冲区 (BytesIO)
+        # 把它想象成一个在 RAM 中的虚拟文件
+        output_buffer = io.BytesIO()
+
+        # 6. 将 PIL 图片对象保存到这个缓冲区中
+        # 关键点：必须显式指定 format（如 'PNG' 或 'JPEG'），因为没有文件扩展名供推断。
+        # 使用 PNG 格式可以保证图片质量不损失。
+        new_img.save(output_buffer, format='PNG')
+
+        # 7. 获取缓冲区的二进制数据
+        byte_data = output_buffer.getvalue()
+
+        # 8. 进行 Base64 编码
+        base64_bytes = base64.b64encode(byte_data)
+
+        # 9. 将 bytes 转换为 utf-8 字符串，方便打印或网络传输
+        base64_string = base64_bytes.decode('utf-8')
+
+        # (可选) 如果是用于 Web 前端显示或某些 API，通常需要加上 data URI scheme 头
+        # 如果你的目标 API 只需要纯粹的 base64 字符串，请注释掉下面这一行并打印 base64_string
+        full_base64_data = f"data:image/png;base64,{base64_string}"
+
+        # 打印最终结果
+        # print(f"Base64 数据长度: {len(full_base64_data)}") # 用于调试长度
+        logger.info(full_base64_data)
+        return full_base64_data
+
+    def predict_base64(self,b64_image,username='yexiaoxuan', password='Jfb38709672', typeid='19' , imageback_path=None, timeout=60, retries=3):
         """
         使用 JSON + Base64 提交识别请求。
         - 当类型需要两张图时（如：18 缺口识别、1029/2029 背景匹配旋转、1033 拖动拼图），传入 imageback_path。
         - 注意：HTTP 超时时间建议设置为 60 秒（见文档要求）。
         """
         API_URL = "http://api.ttshitu.com"
+        if 'base64,' in b64_image:
+            b64_image = b64_image.split('base64,')[-1]
         data = {"username": username, "password": password, "typeid": str(typeid), "image": b64_image}
 
         if imageback_path:
-            with open(imageback_path, "rb") as fb:
-                data["imageback"] = base64.b64encode(fb.read()).decode()
+            if 'base64,' in imageback_path:
+                data["imageback"] = imageback_path.split('base64,')[-1]
 
         for attempt in range(retries):
             resp = requests.post(f"{API_URL}/predict", json=data, timeout=timeout)
@@ -131,12 +192,23 @@ class DrissionHandler:
     def _shuiguo_slide(self,data):
         """处理滑动验证码"""
         try:
+            # 创建临时文件
+            with tempfile.NamedTemporaryFile(delete=False, suffix='.png') as tmp_file:
+                tmp_file.write(base64.b64decode(data['data']["imageData"].split('base64,')[-1]))
+                image = tmp_file.name
+
+            # 创建临时文件
+            with tempfile.NamedTemporaryFile(delete=False, suffix='.png') as tmp_file:
+                tmp_file.write(base64.b64decode(data['data']['ques'].split('base64,')[-1]))
+                hanzi = tmp_file.name
+            b64_img = self.merge_images_to_base64(image,hanzi)
+
             logger.info("尝试处理滑动验证码...")
+            indices = self.predict_base64(b64_image=b64_img)
             slider = self.page.ele("#scratch-captcha-btn-icon")  # 滑块
             slider.hover()
             self.page.actions.hold(slider)  # 按住滑块
-
-            tracks = self.get_tracks(150)  # 获取滑块轨迹
+            tracks = self.get_tracks(int(indices['result'].split(',')[0]))  # 获取滑块轨迹
             logger.info(f"滑块轨迹: {tracks}")
 
             for i, x in enumerate(tracks[:-3]):  # 模拟滑动，留出3个点进行微调
@@ -212,6 +284,36 @@ class DrissionHandler:
         for i in range(steps):
             tracks.append(round(self.ease_out_expo(i / steps) * distance))
         return tracks
+    def get_refined_tracks(self,distance):
+        """
+        生成模拟人类的滑动轨迹
+        """
+        tracks = []
+        current = 0
+        # 设定“过冲”距离，模拟滑过头再往回拉
+        mid = distance * 4 / 5
+        t = 0.2  # 计算间隔
+        v = 0  # 初速度
+
+        while current < distance + 10:  # 多滑出10个像素以便回退
+            if current < mid:
+                a = random.randint(2, 4)  # 加速阶段
+            else:
+                a = -random.randint(3, 5)  # 减速阶段
+
+            v0 = v
+            v = v0 + a * t
+            move = v0 * t + 0.5 * a * (t ** 2)
+            current += move
+            # 加入 Y 轴随机偏移
+            tracks.append((round(move), random.randint(-1, 1)))
+
+        # 模拟纠错：回退到准确位置
+        back_tracks = [-1, -1, -2, -1, -1, -2, -1, -1]
+        for x in back_tracks:
+            tracks.append((x, random.randint(-1, 1)))
+
+        return tracks
 
     def get_cookies(self, url):
         """
@@ -226,18 +328,18 @@ class DrissionHandler:
                 self.page.get(url)  # 打开页面
                 time.sleep(random.uniform(2, 4))  # 随机等待，避免被检测
                 # 等待并获取匹配的请求
-                packet = self.page.listen.wait()
+                packet = self.page.listen.wait(timeout=5)
                 if packet:
                     print(f"响应体: {packet.response.body}")
 
                 # 判断验证码类型执行滑动逻辑
-                ele = self.page.wait.eles_loaded("x://span[contains(@id,'nc_1_n1z')]", timeout=10)
+                ele = self.page.wait.eles_loaded("x://span[contains(@id,'nc_1_n1z')]", timeout=2)
                 # 直滑
                 if ele:
                     logger.info("直滑滑块：...")
                     self._zhihua_slide()  # 处理滑块验证码
                 ele_9gong = self.page.wait.eles_loaded(
-                    "x://div[contains(@id,'nocaptcha')]//p[text()='请依次连出——']", timeout=10
+                    "x://div[contains(@id,'nocaptcha')]//p[text()='请依次连出——']", timeout=2
                 )
                 # 9宫
                 if ele_9gong:
@@ -245,7 +347,7 @@ class DrissionHandler:
                     self._9gong_slide()  # 处理滑块验证码
 
                 ele_shuigguogong = self.page.wait.eles_loaded(
-                    "x://div[contains(@id,'nocaptcha')]//div[text()='亲，请按照说明进行验证哦']", timeout=10
+                    "x://div[contains(@id,'nocaptcha')]//div[text()='亲，请按照说明进行验证哦']", timeout=2
                 )
                 # 水果
                 if ele_shuigguogong:

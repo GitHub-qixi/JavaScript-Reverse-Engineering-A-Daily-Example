@@ -1,21 +1,3 @@
-# import ddddocr
-# # 创建识别对象，指定类型为点选验证码
-# ocr = ddddocr.DdddOcr(det=True, ocr=True)
-# # 读取图片
-# with open('click_captcha.png', 'rb') as f:
-#     img_bytes = f.read()
-# # 识别图片中的文字及位置
-# res = ocr.detection(img_bytes)
-# # res格式通常为：{'points': [[x1, y1], [x2, y2], ...], 'texts': ['text1', 'text2', ...]}
-# print(res)
-# # 假设我们需要点击包含"正确"文字的按钮
-# target_text = "正确"
-# for point, text in zip(res['points'], res['texts']):
-#     if text == target_text:
-#         print(f"应点击的位置: {point}")
-#         break
-
-
 import base64
 
 # 你的字符串
@@ -29,3 +11,5 @@ try:
     print("✅ 图片已保存为 output_image.jpg")
 except Exception as e:
     print("❌ 解码失败:", e)
+    print("❌ 尝试解码为图片失败，请检查数据格式是否正确")
+    print("❌ 错误信息:", str(e))

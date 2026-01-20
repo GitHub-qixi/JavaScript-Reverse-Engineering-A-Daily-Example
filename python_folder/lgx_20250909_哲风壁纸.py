@@ -14,10 +14,12 @@ import os
 import base64
 import requests
 import aiofiles
-from httpx import AsyncClient
+from curl_cffi import AsyncSession
 import asyncio
-
+import requests
+from ua_generator import generate
 logging = loguru.logger
+import random
 
 headers = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
@@ -30,16 +32,34 @@ headers = {
 
 class ZFWallpaperSpider:
     def __init__(self, max_concurrent=5, download_folder="C:\\Users\\Administrator\\Desktop\\waller_paper"):
-        self.semaphore = asyncio.Semaphore(max_concurrent)
+        self.semaphore = asyncio.Semaphore(1)
         self.download_folder = download_folder
-        self.client = AsyncClient(headers=headers)
+        self.client = AsyncSession(headers=headers)
+        # 隧道代理配置 - 让代理服务端自动管理IP轮换
+        self.proxy_config = {
+            "user": 'F3960EFE',
+            "password": 'AA5D460FFC75',
+            "channel": "111",
+            "time": 4,
+            "decode":110000,
+            "server": 'tun-igkddr.qg.net:27373'
+        }
 
 
+
+    def get_tunnel_proxy(self):
+        """获取隧道代理配置 - 让服务端自动管理IP轮换"""
+        # 构建隧道代理URL格式: http://user:password:channel:ttl@server:port
+        proxyUrl = "http://%(user)s:%(password)s:C%(channel)s:T%(time)s:A%(decode)s:@%(server)s" % self.proxy_config
+        return {
+            "http": proxyUrl,
+            "https": proxyUrl,
+        }
 
     async def close_resources(self):
         """关闭所有资源"""
         if self.client:
-            await self.client.aclose()
+            await self.client.close()
 
     async def save_image(self, data, url):
         """
@@ -104,14 +124,20 @@ class ZFWallpaperSpider:
         encoded_str = encoded_bytes.decode('utf-8')
 
         url = f"https://haowallpaper.com/link/pc/certify/verify?payload={encoded_str}"
-        cookie_data = dict(self.client.cookies).get('askId')
+        cookie_data = self.client.cookies.get('askId')
 
         if cookie_data is None:
             raise ValueError("没有cookie，失败了，ackid没有")
 
         ack = unquote(cookie_data)
+
+        # 伪造请求头
+        browsers = ['chrome', 'firefox', 'safari', 'edge']
+        platforms = ['windows', 'macos', 'linux']
+
         self.client.headers.update({
             'token': f"{ack}",
+            'User-Agent': generate(browser=random.choice(browsers), platform=random.choice(platforms)).text
         })
 
         response = await self.client.post(url)
@@ -120,7 +146,7 @@ class ZFWallpaperSpider:
 
     async def fetch_list(self):
         data_list = []
-        for page in range(7, 8):
+        for page in range(1, 10):
             url = f"https://haowallpaper.com/homeView?isSel=true&page={page}"
             response = await self.client.get(url)
             tree = html.fromstring(response.text)
@@ -133,11 +159,12 @@ class ZFWallpaperSpider:
         return data_list
 
     async def fetch_detail(self, response_data):
-        logging.info("start...-----------------------------------------------")
-        base_url = 'https://haowallpaper.com/link/common/file/getCompleteUrl/'
-        url = response_data.get('url').replace('/homeViewLook/', base_url)
-
-        async with self.semaphore:
+        async with self.semaphore:  # 信号量应该在最开始就生效
+            logging.info("start...-----------------------------------------------")
+            # 设置隧道代理 - 让服务端自动管理IP轮换
+            self.client.proxies = self.get_tunnel_proxy()
+            base_url = 'https://haowallpaper.com/link/common/file/getCompleteUrl/'
+            url = response_data.get('url').replace('/homeViewLook/', base_url)
             # 伪装请求头
             referer = 'https://haowallpaper.com' + response_data.get('url')
             self.client.headers.update({'Referer': referer})
@@ -156,24 +183,43 @@ class ZFWallpaperSpider:
             payload_str = json.dumps(payload)
             await self.get_verify(payload_str)
 
-            logging.info(f"cookie为：{dict(self.client.cookies)}")
+            logging.info(f"cookie为：{self.client.cookies}")
 
             # 发送请求获取最终url
             logging.info(f"正在爬取:{url}")
-            response = await self.client.get(url=url)
+
+            # 伪造请求头
+            browsers = ['chrome', 'firefox', 'safari', 'edge']
+            platforms = ['windows', 'macos', 'linux']
+
+            self.client.headers.update({
+                'User-Agent': generate(browser=random.choice(browsers), platform=random.choice(platforms)).text
+            })
+
+
+            response = await self.client.get(url=url,impersonate="chrome120")
             logging.info(f"获取最终页面response:{response.text}")
+            if response.json().get("status") != 200:
+                logging.error(f"请求失败: 休息10秒")
+                await asyncio.sleep(10)
+                return "请求失败"
+            else:
+                finally_url = response.json()['data']
+                try:
+                    picture = requests.get(url=finally_url)
+                except Exception as e:
+                    logging.error(f"获取最终url失败: {e}")
+                
+                success = await self.save_image(picture.content, url=finally_url)
 
-            finally_url = response.json()['data']
-            picture = await self.client.get(url=finally_url)
-            success = await self.save_image(picture.content, url=finally_url)
+                data = {
+                    'url': finally_url,
+                    'success': success
+                }
 
-            data = {
-                'url': finally_url,
-                'success': success
-            }
-
-            logging.info("end...-----------------------------------------------")
-            return data
+                logging.info("end...-----------------------------------------------")
+                await asyncio.sleep(2)
+                return data
 
     async def run_tasks(self):
         """主流程"""
