@@ -31,7 +31,7 @@ headers = {
 
 
 class ZFWallpaperSpider:
-    def __init__(self, max_concurrent=5, download_folder="C:\\Users\\Administrator\\Desktop\\waller_paper"):
+    def __init__(self, max_concurrent=5, download_folder="C:\\Users\\liuguoxi\\Desktop\\wallpaper"):
         self.semaphore = asyncio.Semaphore(1)
         self.download_folder = download_folder
         self.client = AsyncSession(headers=headers)
@@ -201,7 +201,7 @@ class ZFWallpaperSpider:
             logging.info(f"获取最终页面response:{response.text}")
             if response.json().get("status") != 200:
                 logging.error(f"请求失败: 休息10秒")
-                await asyncio.sleep(10)
+                await asyncio.sleep(30)
                 return "请求失败"
             else:
                 finally_url = response.json()['data']
