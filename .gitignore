@@ -6,3 +6,4 @@ node_modules/
 *.iml
 nodejs_server/node_modules
 nodejs_server/*.json
+QQ音乐歌曲/
