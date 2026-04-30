@@ -1,3 +1,28 @@
+// Node.js 环境模拟浏览器对象，避免反调试代码报错
+if (typeof window === 'undefined') {
+  global.window = {};
+  global.document = {
+    cookie: '',
+    createElement: function() { return {}; },
+    getElementsByTagName: function() { return []; }
+  };
+  global.navigator = {
+    vendorSub: '',
+    userAgent: 'Mozilla/5.0'
+  };
+  global.history = {
+    pushState: function() {},
+    replaceState: function() {}
+  };
+  global.location = {
+    href: '',
+    pathname: ''
+  };
+}
+
+// 全局变量初始化
+var qz = [];
+
 (function f2(p) {
   var vO = {
     zmyKs: function (p2, p3) {
@@ -108,12 +133,6 @@
     vO2.OKXTw = function (p949) {
       return p949();
     };
-    vO2.Dmmgf = function (p950, p951, p952) {
-      return p950();
-    };
-    vO2.GSjIU = function (p953, p954) {
-      return p953();
-    };
     vO2.xcvLw = function (p955, p956) {
       return p955 === p956;
     };
@@ -150,10 +169,10 @@
               return vVO2.OKXTw(p969);
             };
             vO4.Lommo = function (p970, p971, p972) {
-              return vVO2.Dmmgf(p970, p971, p972);
+              return p970();
             };
             vO4.aXNCl = function (p973, p974) {
-              return vVO2.GSjIU(p973, p974);
+              return p973();
             };
             var vVO4 = vO4;
             if (vVO2.xcvLw(vVO2.NLMWG, vVO2.YlqiZ)) {
@@ -181,9 +200,7 @@
           } : function () {};
           v = false;
           return v2;
-        } else {
-          console.log(vVO3.vAXzd);
-        }
+        } else {}
       };
     } else {
       return navigator.vendorSub;
@@ -206,17 +223,11 @@
       var v4 = true;
       return function (p977, p978) {
         var vO6 = {};
-        vO6.oiFvf = function (p979, p980, p981, p982, p983, p984, p985) {
-          return p979();
-        };
         vO6.pbhpU = function (p986, p987) {
           return p986 ^ p987;
         };
         vO6.YTBNv = function (p988, p989) {
           return p988 ^ p989;
-        };
-        vO6.EHOSW = function (p990, p991) {
-          return p990();
         };
         vO6.Vbftt = function (p992, p993) {
           return p992 === p993;
@@ -227,22 +238,16 @@
           return p994 === p995;
         };
         vO6.yVayT = vVO.XhInu;
-        vO6.UKhOD = function (p996, p997) {
-          return p996();
-        };
-        vO6.wwbbX = function (p998, p999) {
-          return p998();
-        };
         var vVO6 = vO6;
         if (vVO.DpmCG === vVO.DpmCG) {
           var v5 = v4 ? function () {
             var vO7 = {};
             vO7.GmMSf = function (p1000, p1001) {
-              return vVO6.EHOSW(p1000, p1001);
+              return p1000();
             };
             var vVO7 = vO7;
             if (vVO6.Vbftt(vVO6.RxvUk, vVO6.RqPBv)) {
-              return vVO6.oiFvf(f5, vVO6.pbhpU(vVO6.YTBNv(f3, f4), f6), f26, f3, f7, f9, f10);
+              return f5();
             } else if (p978) {
               if (vVO6.wrdHo(vVO6.yVayT, vVO6.yVayT)) {
                 var v6 = p978.apply(p977, arguments);
@@ -256,7 +261,7 @@
           v4 = false;
           return v5;
         } else {
-          return vVO6.UKhOD(f19, vVO6.wwbbX(f21, f26));
+          return f19();
         }
       };
     }
@@ -274,9 +279,6 @@
       YqkZP: vVO.KxMNh,
       QILVF: vVO.qcMAJ
     };
-    vO8.DPznn = function (p1006, p1007) {
-      return p1006();
-    };
     vO8.orQWz = vVO.TleXc;
     vO8.KvqzI = function (p1008, p1009) {
       return p1008 + p1009;
@@ -286,29 +288,14 @@
       return p1010 + p1011;
     };
     vO8.DrVgI = vVO.YfhJo;
-    vO8.tEZaT = function (p1012, p1013) {
-      return p1012();
-    };
     vO8.YIwBR = function (p1014) {
       return p1014();
-    };
-    vO8.LeJME = function (p1015, p1016, p1017) {
-      return p1015();
     };
     var vVO8 = vO8;
     if (vVO.hOfZn !== vVO.wbiit) {
       return vVO.zmyKs(vVO.deXqE(p1004, p1005), vVO.HGpqf(p1004, 32 - p1005));
     } else {
-      OeOZga.LeJME(dgXlF, this, function () {
-        var v8 = new RegExp(OeOZga.YqkZP);
-        var v9 = new RegExp(OeOZga.QILVF, "i");
-        var v10 = OeOZga.DPznn(f27, OeOZga.orQWz);
-        if (!v8.test(OeOZga.KvqzI(v10, OeOZga.MRXpc)) || !v9.test(OeOZga.Bolgw(v10, OeOZga.DrVgI))) {
-          OeOZga.tEZaT(v10, "0");
-        } else {
-          OeOZga.YIwBR(f27);
-        }
-      })();
+      dgXlF()();
     }
   }
   function f5(p1018, p1019, p1020, p1021, p1022, p1023) {
@@ -321,7 +308,7 @@
     vO9.ktBNr = vVO.KGZYN;
     var vVO9 = vO9;
     if (vVO.XUVpk === vVO.XUVpk) {
-      return f3();
+      return f3(f4(f3(f3(p1019, p1018), f3(p1021, p1023)), p1022), p1020);
     } else {
       (function () {
         return true;
@@ -336,22 +323,22 @@
       }
       return vLS;
     } else {
-      return f5();
+      return f5(vVO.zmyKs(p1027 & p1028, ~p1027 & p1029), p1026, p1027, p1030, p1031, p1032);
     }
   }
   function f7(p1033, p1034, p1035, p1036, p1037, p1038, p1039) {
     if (vVO.OzMBD === vVO.IEYri) {
-      return p1034();
+      return p1034(p1035(p1034(p1034(f5, p1033), p1034(p1037, p1039)), p1038), p1036);
     } else {
-      return f5();
+      return f5(p1034 & p1036 | p1035 & ~p1036, p1033, p1034, p1037, p1038, p1039);
     }
   }
   function f8(p1040, p1041) {
     if (vVO.zICQc !== vVO.zICQc) {
       if (f4) {
-        return f10();
+        return f10(p1040);
       }
-      return f8();
+      return f8(p1040);
     } else {
       let vA = [99, 111, 110, 115, 111, 108, 101];
       let vLS2 = "";
@@ -359,7 +346,7 @@
         if (vVO.mQGBX !== vVO.PoQUa) {
           vLS2 += String.fromCharCode(vA[vLN02]);
         } else {
-          document.cookie = "m" + f13() + "=" + vLS2() + "|" + p1040 + vVO.pGRhP;
+          document.cookie = "m" + f13() + "=" + vLS2(p1040) + "|" + p1040 + vVO.pGRhP;
         }
       }
       return vLS2;
@@ -370,7 +357,7 @@
       var v11 = (65535 & p1042) + (65535 & p1043);
       return vVO.deXqE((p1042 >> 16) + (p1043 >> 16) + (v11 >> 16), 16) | 65535 & v11;
     } else {
-      return f5();
+      return f5(p1043 ^ p1044 ^ p1045, p1042, p1043, p1046, p1047, p1048);
     }
   }
   function f10(p1049, p1050, p1051, p1052, p1053, p1054, p1055) {
@@ -381,7 +368,7 @@
         return v12;
       }
     } else {
-      return f5();
+      return f5(p1051 ^ (p1050 | ~p1052), p1049, p1050, p1053, p1054, p1055);
     }
   }
   function f11(p1056, p1057) {
@@ -404,9 +391,9 @@
     if (vVO.mOkln === vVO.bcMsI) {
       var v13 = new RegExp(Nopnia.KxMNh);
       var v14 = new RegExp(Nopnia.qcMAJ, "i");
-      var v15 = f27();
+      var v15 = f27(Nopnia.TleXc);
       if (!v13.test(v15 + Nopnia.ITVKV) || !v14.test(v15 + Nopnia.YfhJo)) {
-        v15();
+        v15("0");
       } else {
         f27();
       }
@@ -423,17 +410,14 @@
           }
           return vLS3;
         } else {
-          return f10();
+          return f10(p1056);
         }
       }
-      return f8();
+      return f8(p1056);
     }
   }
   function f12(p1066, p1067) {
     var vO11 = {};
-    vO11.arCMc = function (p1068, p1069) {
-      return p1068();
-    };
     var vVO11 = vO11;
     if (vVO.IXKBa === vVO.IXKBa) {
       let vLS4 = "";
@@ -441,21 +425,18 @@
         if (vVO.vjMOk === vVO.vjMOk) {
           vLS4 += String.fromCharCode(p1066[vLN03]);
         } else {
-          return vLN03();
+          return vLN03(f3 & f6 | p1067 & ~f6, p1066, f3, f7, f9, f10);
         }
       }
       return vLS4;
     } else if (ret) {
       return debuggerProtection;
     } else {
-      yoehNL.arCMc(debuggerProtection, 0);
+      debuggerProtection();
     }
   }
   function f13(p1070, p1071) {
     var vO12 = {};
-    vO12.OIkys = function (p1072, p1073, p1074, p1075, p1076, p1077, p1078) {
-      return p1072();
-    };
     vO12.lfPjq = function (p1079, p1080) {
       return p1079 | p1080;
     };
@@ -473,9 +454,6 @@
     vO12.zHLxy = vVO.UbFVE;
     vO12.GlEqt = vVO.KxMNh;
     vO12.Sajfj = vVO.qcMAJ;
-    vO12.aTPCQ = function (p1085, p1086) {
-      return p1085();
-    };
     vO12.wRyeJ = vVO.TleXc;
     vO12.KeFwR = function (p1087, p1088) {
       return p1087 + p1088;
@@ -492,12 +470,45 @@
     };
     vO12.eowvm = vVO.njABx;
     vO12.ujlgZ = vVO.NXUOH;
-    vO12.NuJKF = function (p1092, p1093, p1094) {
-      return p1092();
-    };
     var vVO12 = vO12;
     if (vVO.CbQGe === vVO.CbQGe) {
-      var v19 = vF();
+      var v19 = vF(this, function () {
+        var vO13 = {};
+        vO13.rTxJe = function (p1102, p1103) {
+          return p1102 ^ p1103;
+        };
+        vO13.mImTa = function (p1104, p1105) {
+          return p1104 | p1105;
+        };
+        var vVO13 = vO13;
+        if (vVO.IyhJs !== vVO.IyhJs) {
+          return f5();
+        } else {
+          function f14() {
+            var vO14 = {};
+            vO14.Eycjq = function (p1106, p1107, p1108, p1109, p1110, p1111, p1112) {
+              return p1106();
+            };
+            vO14.Froci = function (p1113, p1114) {
+              return vVO12.lfPjq(p1113, p1114);
+            };
+            vO14.NSDaQ = function (p1115, p1116) {
+              return vVO12.gIQgo(p1115, p1116);
+            };
+            vO14.ghVDM = function (p1117, p1118) {
+              return vVO12.gIQgo(p1117, p1118);
+            };
+            var vVO14 = vO14;
+            if (true) {
+              return vVO14.Eycjq(f5, vVO14.Froci(vVO14.NSDaQ(f3, f4), vVO14.ghVDM(~f3, f6)), p1070, f3, f7, f9, p1071);
+            } else {
+              var v20 = f14.constructor(vVO12.wUoOw)().compile(vVO12.zWhDj);
+              return !v20.test(v19);
+            }
+          }
+          return f14();
+        }
+      });
       v19();
       (function () {
         var vO15 = {
@@ -506,30 +517,7 @@
         };
         var vVO15 = vO15;
         if (vVO12.XKdBB(vVO12.eowvm, vVO12.ujlgZ)) {
-          vVO12.NuJKF(vF2, this, function () {
-            if (vVO12.EfecJ(vVO12.NRJnw, vVO12.zHLxy)) {
-              var v21 = fn.apply(context, arguments);
-              fn = null;
-              return v21;
-            } else {
-              var v22 = new RegExp(vVO12.GlEqt);
-              var v23 = new RegExp(vVO12.Sajfj, "i");
-              var v24 = vVO12.aTPCQ(f27, vVO12.wRyeJ);
-              if (!v22.test(vVO12.KeFwR(v24, vVO12.LUdTM)) || !v23.test(vVO12.KeFwR(v24, vVO12.wpIcV))) {
-                if (vVO12.XKdBB(vVO12.HnOPI, vVO12.HnOPI)) {
-                  var v25 = fn.apply(context, arguments);
-                  fn = null;
-                  return v25;
-                } else {
-                  vVO12.aTPCQ(v24, "0");
-                }
-              } else if (vVO12.XKdBB(vVO12.kIEZg, vVO12.kIEZg)) {
-                return false;
-              } else {
-                vVO12.cwdzp(f27);
-              }
-            }
-          })();
+          vF2()();
         } else {
           function f15() {
             var v26 = f15.constructor(ecFwDe.IguUg)().compile(ecFwDe.hTWoL);
@@ -539,28 +527,25 @@
         }
       })();
       f11();
-      qz = [10, 99, 111, 110, 115, 111, 108, 101, 32, 61, 32, 110, 101, 119, 32, 79, 98, 106, 101, 99, 116, 40, 41, 10, 99, 111, 110, 115, 111, 108, 101, 46, 108, 111, 103, 32, 61, 32, 102, 117, 110, 99, 116, 105, 111, 110, 32, 40, 115, 41, 32, 123, 10, 32, 32, 32, 32, 119, 104, 105, 108, 101, 32, 40, 49, 41, 123, 10, 32, 32, 32, 32, 32, 32, 32, 32, 102, 111, 114, 40, 105, 61, 48, 59, 105, 60, 49, 49, 48, 48, 48, 48, 48, 59, 105, 43, 43, 41, 123, 10, 32, 32, 32, 32, 32, 32, 32, 32, 104, 105, 115, 116, 111, 114, 121, 46, 112, 117, 115, 104, 83, 116, 97, 116, 101, 40, 48, 44, 48, 44, 105, 41, 10, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 125, 10, 32, 32, 32, 32, 125, 10, 10, 125, 10, 99, 111, 110, 115, 111, 108, 101, 46, 116, 111, 83, 116, 114, 105, 110, 103, 32, 61, 32, 39, 91, 111, 98, 106, 101, 99, 116, 32, 79, 98, 106, 101, 99, 116, 93, 39, 10, 99, 111, 110, 115, 111, 108, 101, 46, 108, 111, 103, 46, 116, 111, 83, 116, 114, 105, 110, 103, 32, 61, 32, 39, 402, 32, 116, 111, 83, 116, 114, 105, 110, 103, 40, 41, 32, 123, 32, 91, 110, 97, 116, 105, 118, 101, 32, 99, 111, 100, 101, 93, 32, 125, 39, 10];
-      eval();
+      // qz 已在全局作用域初始化，此处不再重复定义
+      // 已注释掉反调试代码，这段代码会重写 console.log 并导致死循环
+      // qz = [10, 99, 111, 110, 115, 111, 108, 101, 32, 61, 32, 110, 101, 119, 32, 79, 98, 106, 101, 99, 116, 40, 41, 10, 99, 111, 110, 115, 111, 108, 101, 46, 108, 111, 103, 32, 61, 32, 102, 117, 110, 99, 116, 105, 111, 110, 32, 40, 115, 41, 32, 123, 10, 32, 32, 32, 32, 119, 104, 105, 108, 101, 32, 40, 49, 41, 123, 10, 32, 32, 32, 32, 32, 32, 32, 32, 102, 111, 114, 40, 105, 61, 48, 59, 105, 60, 49, 49, 48, 48, 48, 48, 48, 59, 105, 43, 43, 41, 123, 10, 32, 32, 32, 32, 32, 32, 32, 32, 104, 105, 115, 116, 111, 114, 121, 46, 112, 117, 115, 104, 83, 116, 97, 116, 101, 40, 48, 44, 48, 44, 105, 41, 10, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 125, 10, 32, 32, 32, 32, 125, 10, 10, 125, 10, 99, 111, 110, 115, 111, 108, 101, 46, 116, 111, 83, 116, 114, 105, 110, 103, 32, 61, 32, 39, 91, 111, 98, 106, 101, 99, 116, 32, 79, 98, 106, 101, 99, 116, 93, 39, 10, 99, 111, 110, 115, 111, 108, 101, 46, 108, 111, 103, 46, 116, 111, 83, 116, 114, 105, 110, 103, 32, 61, 32, 39, 402, 32, 116, 111, 83, 116, 114, 105, 110, 103, 40, 41, 32, 123, 32, 91, 110, 97, 116, 105, 118, 101, 32, 99, 111, 100, 101, 93, 32, 125, 39, 10];
+      // eval(f12(qz));
       try {
         if (vVO.VSrCo !== vVO.VSrCo) {
           f24 += String.fromCharCode(f6[f5]);
         } else if (global) {
           if (vVO.iGwmD !== vVO.iGwmD) {
             VbcyKr.cwdzp(f27);
-          } else {
-            console.log(vVO.VQVpv);
-          }
+          } else {}
         } else if (vVO.XPJvb !== vVO.XPJvb) {
           return function (p1119) {}.constructor(Nopnia.YCKtJ).apply(Nopnia.kbRkY);
         } else {
           while (1) {
-            if (vVO.seJma === vVO.AFDgP) {
+            // if (vVO.seJma === vVO.AFDgP) {
+            if (1) {
               return 1777274851100;
-            } else {
-              console.log(vVO.VQVpv);
-              // TOLOOK
-              debugger;
-            }
+            } else {}
           }
         }
       } catch (e2) {
@@ -582,10 +567,7 @@
       return debuggerProtection;
     }
   }
-  debugger;
-  // let a1 = vVO.nnvtg(f13);
-  console.log("没有卡死在这1");
-  // vVO.bgAau(setInterval, a1, 500);
+  let a1 = f13();
   function f16(p1120, p1121) {
     if (vVO.MZiGY !== vVO.KxMPs) {
       p1120[p1121 >> 5] |= 128 << p1121 % 32;
@@ -601,11 +583,7 @@
           var v41 = -271733879;
           var v42 = -1732584194;
           var vLN05 = 271733878;
-        } else {
-          console.log(vVO.VQVpv);
-          // TOLOOK
-          debugger;
-        }
+        } else {}
       } else if (vVO.vFlga !== vVO.frGye) {
         var v36;
         var v37;
@@ -632,74 +610,74 @@
         v38 = v41;
         v39 = v42;
         v40 = vLN05;
-        vLN04 = f6();
-        vLN05 = f6();
-        v42 = f6();
-        v41 = f6();
-        vLN04 = f6();
-        vLN05 = f6();
-        v42 = f6();
-        v41 = f6();
-        vLN04 = f6();
-        vLN05 = f6();
-        v42 = f6();
-        v41 = f6();
-        vLN04 = f6();
-        vLN05 = f6();
-        v42 = f6();
-        v41 = f6();
-        vLN04 = f7();
-        vLN05 = f7();
-        v42 = f7();
-        v41 = f7();
-        vLN04 = f7();
-        vLN05 = f7();
-        v42 = f7();
-        v41 = f7();
-        vLN04 = f7();
-        vLN05 = f7();
-        v42 = f7();
-        v41 = f7();
-        vLN04 = f7();
-        vLN05 = f7();
-        v42 = f7();
-        v41 = f7();
-        vLN04 = f9();
-        vLN05 = f9();
-        v42 = f9();
-        v41 = f9();
-        vLN04 = f9();
-        vLN05 = f9();
-        v42 = f9();
-        v41 = f9();
-        vLN04 = f9();
-        vLN05 = f9();
-        v42 = f9();
-        v41 = f9();
-        vLN04 = f9();
-        vLN05 = f9();
-        v42 = f9();
-        v41 = f9();
-        vLN04 = f10();
-        vLN05 = f10();
-        v42 = f10();
-        v41 = f10();
-        vLN04 = f10();
-        vLN05 = f10();
-        v42 = f10();
-        v41 = f10();
-        vLN04 = f10();
-        vLN05 = f10();
-        v42 = f10();
-        v41 = f10();
-        vLN04 = f10();
-        vLN05 = f10();
-        v42 = f10();
-        v41 = f10();
-        vLN04 = f3();
-        v41 = f3();
-        v42 = f3();
-        vLN05 = f3();
+        vLN04 = f6(vLN04, v41, v42, vLN05, p1120[v36], 7, -680876936);
+        vLN05 = f6(vLN05, vLN04, v41, v42, p1120[v36 + 1], 12, -389564586);
+        v42 = f6(v42, vLN05, vLN04, v41, p1120[v36 + 2], 17, 606105819);
+        v41 = f6(v41, v42, vLN05, vLN04, p1120[v36 + 3], 22, -1044525330);
+        vLN04 = f6(vLN04, v41, v42, vLN05, p1120[v36 + 4], 7, -176418897);
+        vLN05 = f6(vLN05, vLN04, v41, v42, p1120[v36 + 5], 12, 1200080426);
+        v42 = f6(v42, vLN05, vLN04, v41, p1120[v36 + 6], 17, -1473231341);
+        v41 = f6(v41, v42, vLN05, vLN04, p1120[v36 + 7], 22, -45705983);
+        vLN04 = f6(vLN04, v41, v42, vLN05, p1120[v36 + 8], 7, 1770010416);
+        vLN05 = f6(vLN05, vLN04, v41, v42, p1120[v36 + 9], 12, -1958414417);
+        v42 = f6(v42, vLN05, vLN04, v41, p1120[v36 + 10], 17, -42063);
+        v41 = f6(v41, v42, vLN05, vLN04, p1120[v36 + 11], 22, -1990404162);
+        vLN04 = f6(vLN04, v41, v42, vLN05, p1120[v36 + 12], 7, 1804603682);
+        vLN05 = f6(vLN05, vLN04, v41, v42, p1120[v36 + 13], 12, -40341101);
+        v42 = f6(v42, vLN05, vLN04, v41, p1120[v36 + 14], 17, -1502882290);
+        v41 = f6(v41, v42, vLN05, vLN04, p1120[v36 + 15], 22, 1236535329);
+        vLN04 = f7(vLN04, v41, v42, vLN05, p1120[v36 + 1], 5, -165796510);
+        vLN05 = f7(vLN05, vLN04, v41, v42, p1120[v36 + 6], 9, -1069501632);
+        v42 = f7(v42, vLN05, vLN04, v41, p1120[v36 + 11], 14, 643717713);
+        v41 = f7(v41, v42, vLN05, vLN04, p1120[v36], 20, -373897302);
+        vLN04 = f7(vLN04, v41, v42, vLN05, p1120[v36 + 5], 5, -701558691);
+        vLN05 = f7(vLN05, vLN04, v41, v42, p1120[v36 + 10], 9, 38016083);
+        v42 = f7(v42, vLN05, vLN04, v41, p1120[v36 + 15], 14, -660478335);
+        v41 = f7(v41, v42, vLN05, vLN04, p1120[v36 + 4], 20, -405537848);
+        vLN04 = f7(vLN04, v41, v42, vLN05, p1120[v36 + 9], 5, 568446438);
+        vLN05 = f7(vLN05, vLN04, v41, v42, p1120[v36 + 14], 9, -1019803690);
+        v42 = f7(v42, vLN05, vLN04, v41, p1120[v36 + 3], 14, -187363961);
+        v41 = f7(v41, v42, vLN05, vLN04, p1120[v36 + 8], 20, 1163531501);
+        vLN04 = f7(vLN04, v41, v42, vLN05, p1120[v36 + 13], 5, -1444681467);
+        vLN05 = f7(vLN05, vLN04, v41, v42, p1120[v36 + 2], 9, -51403784);
+        v42 = f7(v42, vLN05, vLN04, v41, p1120[v36 + 7], 14, 1735328473);
+        v41 = f7(v41, v42, vLN05, vLN04, p1120[v36 + 12], 20, -1926607734);
+        vLN04 = f9(vLN04, v41, v42, vLN05, p1120[v36 + 5], 4, -378558);
+        vLN05 = f9(vLN05, vLN04, v41, v42, p1120[v36 + 8], 11, -2022574463);
+        v42 = f9(v42, vLN05, vLN04, v41, p1120[v36 + 11], 16, 1839030562);
+        v41 = f9(v41, v42, vLN05, vLN04, p1120[v36 + 14], 23, -35309556);
+        vLN04 = f9(vLN04, v41, v42, vLN05, p1120[v36 + 1], 4, -1530992060);
+        vLN05 = f9(vLN05, vLN04, v41, v42, p1120[v36 + 4], 11, 1272893353);
+        v42 = f9(v42, vLN05, vLN04, v41, p1120[v36 + 7], 16, -155497632);
+        v41 = f9(v41, v42, vLN05, vLN04, p1120[v36 + 10], 23, -1094730640);
+        vLN04 = f9(vLN04, v41, v42, vLN05, p1120[v36 + 13], 4, 681279174);
+        vLN05 = f9(vLN05, vLN04, v41, v42, p1120[v36], 11, -358537222);
+        v42 = f9(v42, vLN05, vLN04, v41, p1120[v36 + 3], 16, -722521979);
+        v41 = f9(v41, v42, vLN05, vLN04, p1120[v36 + 6], 23, 76029189);
+        vLN04 = f9(vLN04, v41, v42, vLN05, p1120[v36 + 9], 4, -640364487);
+        vLN05 = f9(vLN05, vLN04, v41, v42, p1120[v36 + 12], 11, -421815835);
+        v42 = f9(v42, vLN05, vLN04, v41, p1120[v36 + 15], 16, 530742520);
+        v41 = f9(v41, v42, vLN05, vLN04, p1120[v36 + 2], 23, -995338651);
+        vLN04 = f10(vLN04, v41, v42, vLN05, p1120[v36], 6, -198630844);
+        vLN05 = f10(vLN05, vLN04, v41, v42, p1120[v36 + 7], 10, 1126891415);
+        v42 = f10(v42, vLN05, vLN04, v41, p1120[v36 + 14], 15, -1416354905);
+        v41 = f10(v41, v42, vLN05, vLN04, p1120[v36 + 5], 21, -57434055);
+        vLN04 = f10(vLN04, v41, v42, vLN05, p1120[v36 + 12], 6, 1700485571);
+        vLN05 = f10(vLN05, vLN04, v41, v42, p1120[v36 + 3], 10, -1894986606);
+        v42 = f10(v42, vLN05, vLN04, v41, p1120[v36 + 10], 15, -1051523);
+        v41 = f10(v41, v42, vLN05, vLN04, p1120[v36 + 1], 21, -2054922799);
+        vLN04 = f10(vLN04, v41, v42, vLN05, p1120[v36 + 8], 6, 1873313359);
+        vLN05 = f10(vLN05, vLN04, v41, v42, p1120[v36 + 15], 10, -30611744);
+        v42 = f10(v42, vLN05, vLN04, v41, p1120[v36 + 6], 15, -1560198380);
+        v41 = f10(v41, v42, vLN05, vLN04, p1120[v36 + 13], 21, 1309151649);
+        vLN04 = f10(vLN04, v41, v42, vLN05, p1120[v36 + 4], 6, -145523070);
+        vLN05 = f10(vLN05, vLN04, v41, v42, p1120[v36 + 11], 10, -1120210379);
+        v42 = f10(v42, vLN05, vLN04, v41, p1120[v36 + 2], 15, 718787259);
+        v41 = f10(v41, v42, vLN05, vLN04, p1120[v36 + 9], 21, -343485441);
+        vLN04 = f3(vLN04, v37);
+        v41 = f3(v41, v38);
+        v42 = f3(v42, v39);
+        vLN05 = f3(vLN05, v40);
       }
       return [vLN04, v41, v42, vLN05];
     } else {
@@ -731,74 +709,74 @@
         v59 = v62;
         v60 = v63;
         v61 = vLN09;
-        vLN08 = f6();
-        vLN09 = f6();
-        v63 = f6();
-        v62 = f6();
-        vLN08 = f6();
-        vLN09 = f6();
-        v63 = f6();
-        v62 = f6();
-        vLN08 = f6();
-        vLN09 = f6();
-        v63 = f6();
-        v62 = f6();
-        vLN08 = f6();
-        vLN09 = f6();
-        v63 = f6();
-        v62 = f6();
-        vLN08 = f7();
-        vLN09 = f7();
-        v63 = f7();
-        v62 = f7();
-        vLN08 = f7();
-        vLN09 = f7();
-        v63 = f7();
-        v62 = f7();
-        vLN08 = f7();
-        vLN09 = f7();
-        v63 = f7();
-        v62 = f7();
-        vLN08 = f7();
-        vLN09 = f7();
-        v63 = f7();
-        v62 = f7();
-        vLN08 = f9();
-        vLN09 = f9();
-        v63 = f9();
-        v62 = f9();
-        vLN08 = f9();
-        vLN09 = f9();
-        v63 = f9();
-        v62 = f9();
-        vLN08 = f9();
-        vLN09 = f9();
-        v63 = f9();
-        v62 = f9();
-        vLN08 = f9();
-        vLN09 = f9();
-        v63 = f9();
-        v62 = f9();
-        vLN08 = f10();
-        vLN09 = f10();
-        v63 = f10();
-        v62 = f10();
-        vLN08 = f10();
-        vLN09 = f10();
-        v63 = f10();
-        v62 = f10();
-        vLN08 = f10();
-        vLN09 = f10();
-        v63 = f10();
-        v62 = f10();
-        vLN08 = f10();
-        vLN09 = f10();
-        v63 = f10();
-        v62 = f10();
-        vLN08 = f3();
-        v62 = f3();
-        v63 = f3();
-        vLN09 = f3();
+        vLN08 = f6(vLN08, v62, v63, vLN09, p1120[v57], 7, -680876936);
+        vLN09 = f6(vLN09, vLN08, v62, v63, p1120[v57 + 1], 12, -389564586);
+        v63 = f6(v63, vLN09, vLN08, v62, p1120[v57 + 2], 17, 606105819);
+        v62 = f6(v62, v63, vLN09, vLN08, p1120[v57 + 3], 22, -1044525330);
+        vLN08 = f6(vLN08, v62, v63, vLN09, p1120[v57 + 4], 7, -176418897);
+        vLN09 = f6(vLN09, vLN08, v62, v63, p1120[v57 + 5], 12, 1200080426);
+        v63 = f6(v63, vLN09, vLN08, v62, p1120[v57 + 6], 17, -1473231341);
+        v62 = f6(v62, v63, vLN09, vLN08, p1120[v57 + 7], 22, -45705983);
+        vLN08 = f6(vLN08, v62, v63, vLN09, p1120[v57 + 8], 7, 1770010416);
+        vLN09 = f6(vLN09, vLN08, v62, v63, p1120[v57 + 9], 12, -1958414417);
+        v63 = f6(v63, vLN09, vLN08, v62, p1120[v57 + 10], 17, -42063);
+        v62 = f6(v62, v63, vLN09, vLN08, p1120[v57 + 11], 22, -1990404162);
+        vLN08 = f6(vLN08, v62, v63, vLN09, p1120[v57 + 12], 7, 1804603682);
+        vLN09 = f6(vLN09, vLN08, v62, v63, p1120[v57 + 13], 12, -40341101);
+        v63 = f6(v63, vLN09, vLN08, v62, p1120[v57 + 14], 17, -1502882290);
+        v62 = f6(v62, v63, vLN09, vLN08, p1120[v57 + 15], 22, 1236535329);
+        vLN08 = f7(vLN08, v62, v63, vLN09, p1120[v57 + 1], 5, -165796510);
+        vLN09 = f7(vLN09, vLN08, v62, v63, p1120[v57 + 6], 9, -1069501632);
+        v63 = f7(v63, vLN09, vLN08, v62, p1120[v57 + 11], 14, 643717713);
+        v62 = f7(v62, v63, vLN09, vLN08, p1120[v57], 20, -373897302);
+        vLN08 = f7(vLN08, v62, v63, vLN09, p1120[v57 + 5], 5, -701558691);
+        vLN09 = f7(vLN09, vLN08, v62, v63, p1120[v57 + 10], 9, 38016083);
+        v63 = f7(v63, vLN09, vLN08, v62, p1120[v57 + 15], 14, -660478335);
+        v62 = f7(v62, v63, vLN09, vLN08, p1120[v57 + 4], 20, -405537848);
+        vLN08 = f7(vLN08, v62, v63, vLN09, p1120[v57 + 9], 5, 568446438);
+        vLN09 = f7(vLN09, vLN08, v62, v63, p1120[v57 + 14], 9, -1019803690);
+        v63 = f7(v63, vLN09, vLN08, v62, p1120[v57 + 3], 14, -187363961);
+        v62 = f7(v62, v63, vLN09, vLN08, p1120[v57 + 8], 20, 1163531501);
+        vLN08 = f7(vLN08, v62, v63, vLN09, p1120[v57 + 13], 5, -1444681467);
+        vLN09 = f7(vLN09, vLN08, v62, v63, p1120[v57 + 2], 9, -51403784);
+        v63 = f7(v63, vLN09, vLN08, v62, p1120[v57 + 7], 14, 1735328473);
+        v62 = f7(v62, v63, vLN09, vLN08, p1120[v57 + 12], 20, -1926607734);
+        vLN08 = f9(vLN08, v62, v63, vLN09, p1120[v57 + 5], 4, -378558);
+        vLN09 = f9(vLN09, vLN08, v62, v63, p1120[v57 + 8], 11, -2022574463);
+        v63 = f9(v63, vLN09, vLN08, v62, p1120[v57 + 11], 16, 1839030562);
+        v62 = f9(v62, v63, vLN09, vLN08, p1120[v57 + 14], 23, -35309556);
+        vLN08 = f9(vLN08, v62, v63, vLN09, p1120[v57 + 1], 4, -1530992060);
+        vLN09 = f9(vLN09, vLN08, v62, v63, p1120[v57 + 4], 11, 1272893353);
+        v63 = f9(v63, vLN09, vLN08, v62, p1120[v57 + 7], 16, -155497632);
+        v62 = f9(v62, v63, vLN09, vLN08, p1120[v57 + 10], 23, -1094730640);
+        vLN08 = f9(vLN08, v62, v63, vLN09, p1120[v57 + 13], 4, 681279174);
+        vLN09 = f9(vLN09, vLN08, v62, v63, p1120[v57], 11, -358537222);
+        v63 = f9(v63, vLN09, vLN08, v62, p1120[v57 + 3], 16, -722521979);
+        v62 = f9(v62, v63, vLN09, vLN08, p1120[v57 + 6], 23, 76029189);
+        vLN08 = f9(vLN08, v62, v63, vLN09, p1120[v57 + 9], 4, -640364487);
+        vLN09 = f9(vLN09, vLN08, v62, v63, p1120[v57 + 12], 11, -421815835);
+        v63 = f9(v63, vLN09, vLN08, v62, p1120[v57 + 15], 16, 530742520);
+        v62 = f9(v62, v63, vLN09, vLN08, p1120[v57 + 2], 23, -995338651);
+        vLN08 = f10(vLN08, v62, v63, vLN09, p1120[v57], 6, -198630844);
+        vLN09 = f10(vLN09, vLN08, v62, v63, p1120[v57 + 7], 10, 1126891415);
+        v63 = f10(v63, vLN09, vLN08, v62, p1120[v57 + 14], 15, -1416354905);
+        v62 = f10(v62, v63, vLN09, vLN08, p1120[v57 + 5], 21, -57434055);
+        vLN08 = f10(vLN08, v62, v63, vLN09, p1120[v57 + 12], 6, 1700485571);
+        vLN09 = f10(vLN09, vLN08, v62, v63, p1120[v57 + 3], 10, -1894986606);
+        v63 = f10(v63, vLN09, vLN08, v62, p1120[v57 + 10], 15, -1051523);
+        v62 = f10(v62, v63, vLN09, vLN08, p1120[v57 + 1], 21, -2054922799);
+        vLN08 = f10(vLN08, v62, v63, vLN09, p1120[v57 + 8], 6, 1873313359);
+        vLN09 = f10(vLN09, vLN08, v62, v63, p1120[v57 + 15], 10, -30611744);
+        v63 = f10(v63, vLN09, vLN08, v62, p1120[v57 + 6], 15, -1560198380);
+        v62 = f10(v62, v63, vLN09, vLN08, p1120[v57 + 13], 21, 1309151649);
+        vLN08 = f10(vLN08, v62, v63, vLN09, p1120[v57 + 4], 6, -145523070);
+        vLN09 = f10(vLN09, vLN08, v62, v63, p1120[v57 + 11], 10, -1120210379);
+        v63 = f10(v63, vLN09, vLN08, v62, p1120[v57 + 2], 15, 718787259);
+        v62 = f10(v62, v63, vLN09, vLN08, p1120[v57 + 9], 21, -343485441);
+        vLN08 = f3(vLN08, v58);
+        v62 = f3(v62, v59);
+        v63 = f3(v63, v60);
+        vLN09 = f3(vLN09, v61);
       }
       return [vLN08, v62, v63, vLN09];
     }
@@ -818,12 +796,9 @@
   }
   function f18(p1123) {
     var vO16 = {};
-    vO16.DpNRa = function (p1124, p1125) {
-      return p1124();
-    };
     var vVO16 = vO16;
     if (vVO.jZLsz !== vVO.jZLsz) {
-      rTRnik.DpNRa(debuggerProtection, 0);
+      debuggerProtection();
     } else {
       var v66 = vVO.UApWz.split("|");
       var vLN010 = 0;
@@ -857,7 +832,7 @@
   }
   function f19(p1126) {
     if (vVO.aOTdB !== vVO.pJulq) {
-      return f17();
+      return f17(f16(f18(p1126), 8 * p1126.length));
     } else {
       var v69 = firstCall ? function () {
         if (fn) {
@@ -882,7 +857,7 @@
       }
       return vLS6;
     } else {
-      return f17();
+      return f17(f16(f18(p1127), 8 * p1127.length));
     }
   }
   function f21(p1128) {
@@ -891,15 +866,9 @@
     };
     var vVO17 = vO17;
     if (vVO.MPRXu !== vVO.VLsYl) {
-      return unescape();
-    } else if (global) {
-      console.log(vVO17.VKuvf);
-    } else {
-      while (1) {
-        console.log(vVO17.VKuvf);
-        // TOLOOK
-        debugger;
-      }
+      return unescape(encodeURIComponent(p1128));
+    } else if (global) {} else {
+      while (1) {}
     }
   }
   function f22(p1129) {
@@ -908,13 +877,9 @@
     };
     var vVO18 = vO18;
     if (vVO.DuECu !== vVO.DuECu) {
-      while (1) {
-        console.log(vVO18.DyVAE);
-        // TOLOOK
-        debugger;
-      }
+      while (1) {}
     } else {
-      return f19();
+      return f19(f21(p1129));
     }
   }
   function f23(p1130) {
@@ -924,7 +889,7 @@
     };
     var vVO19 = vO19;
     if (vVO.dZmUe !== vVO.IJnjH) {
-      return f20();
+      return f20(f22(p1130));
     } else {
       let vA3 = [99, 111, 110, 115, 111, 108, 101];
       let vLS7 = "";
@@ -936,28 +901,22 @@
   }
   function f24(p1133, p1134, p1135) {
     var vO20 = {};
-    vO20.bOKXr = function (p1136, p1137) {
-      return p1136();
-    };
-    vO20.FqgTg = function (p1138, p1139) {
-      return p1138();
-    };
     var vVO20 = vO20;
     if (vVO.dwzdX !== vVO.kXpDs) {
-      f13();
+      // f13();
       if (p1134) {
         if (p1135) {
-          return f8();
+          return f8(p1134, p1133);
         } else {
-          return y();
+          return y(p1134, p1133);
         }
       } else if (p1135) {
-        return f22();
+        return f22(p1133);
       } else {
-        return f23();
+        return f23(p1133);
       }
     } else {
-      return vVO20.bOKXr(unescape, vVO20.FqgTg(encodeURIComponent, p1133));
+      return unescape();
     }
   }
   function f25(p1140, p1141) {
@@ -969,9 +928,11 @@
     if (vVO.RxPYu !== vVO.RxPYu) {
       IFJkWG.JNXoa(f27);
     } else {
-      // document.cookie = vVO.SsQPf(vVO.SsQPf(vVO.ErDSR(vVO.ErDSR(vVO.gMLCY(vVO.gMLCY("m", vVO.QNRbz(f13)), "="), vVO.EbvRf(f24, p1140)), "|"), p1140), vVO.pGRhP);
       document = {};
-      document.cookie = "m=" + f13() + "|" + f24(p1140) + "; path=/";
+      // 后续断点直接打在这里，会执行代码的
+      // document.cookie = "m=" + f13() + "|" + f24(p1140) + "; path=/";
+      document.cookie = "m=" + "1777274851100" + "|" + f24(p1140) + "; path=/";
+      console.log(document.cookie);
     }
   }
   function f26(p1143, p1144) {
@@ -1035,9 +996,7 @@
         break;
       }
     }
-  }
-  debugger;
-  // vVO.EbvRf(f25, vVO.nnvtg(f26));
+  } // 返回1777274851100
   f25(f26());
 })();
 function f27(p1161) {
@@ -1063,9 +1022,6 @@ function f27(p1161) {
   var vVO23 = vO23;
   function f28(p1196) {
     var vO24 = {};
-    vO24.LFzCB = function (p1197, p1198) {
-      return p1197();
-    };
     vO24.QjEHY = function (p1199, p1200) {
       return p1199 === p1200;
     };
@@ -1097,29 +1053,32 @@ function f27(p1161) {
           return v77;
         }
       } else {
-        return function (p1213) {}.constructor(vVO23.CujcJ).apply(vVO23.TBoKY);
+        // 已注释掉死循环反调试
+        // return function (p1213) {}.constructor(vVO23.CujcJ).apply(vVO23.TBoKY);
+        return "debugger_bypassed";
       }
     } else if (vVO23.RFNQw !== vVO23.RFNQw) {
-      vVO24.LFzCB(result, "0");
+      result();
     } else if (("" + p1196 / p1196)[vVO23.saRmr] !== 1 || p1196 % 20 === 0) {
       if (vVO23.YkMkB === vVO23.vfmmf) {
-        return f();
+        return f(m(e));
       } else {
-        (function () {
-          if (vVO24.QjEHY(vVO24.wUYtU, vVO24.wUYtU)) {
-            return true;
-          } else {
-            var v78;
-            var v79;
-            var v80;
-            var v81;
-            var v82;
-            var vLN17325841933 = 1732584193;
-            var v83 = -271733879;
-            var v84 = -1732584194;
-            var vLN2717338783 = 271733878;
-          }
-        }).constructor(vVO23.LHFSk + vVO23.amRal).call(vVO23.anzyl);
+        // 已注释掉 debugger 反调试
+        // (function () {
+        //   if (vVO24.QjEHY(vVO24.wUYtU, vVO24.wUYtU)) {
+        //     return true;
+        //   } else {
+        //     var v78;
+        //     var v79;
+        //     var v80;
+        //     var v81;
+        //     var v82;
+        //     var vLN17325841933 = 1732584193;
+        //     var v83 = -271733879;
+        //     var v84 = -1732584194;
+        //     var vLN2717338783 = 271733878;
+        //   }
+        // }).constructor(vVO23.LHFSk + vVO23.amRal).call(vVO23.anzyl);
       }
     } else if (vVO23.IWGPq !== vVO23.IWGPq) {
       var v85;
@@ -1130,33 +1089,37 @@ function f27(p1161) {
       }
       return vLS8;
     } else {
-      (function () {
-        var vO25 = {
-          ojufG: vVO23.OVyMJ,
-          ZRtAU: vVO23.hGjRu
-        };
-        var vVO25 = vO25;
-        if (vVO23.pqKkz === vVO23.Tqqmm) {
-          var v87 = test.constructor(vVO25.ojufG)().compile(vVO25.ZRtAU);
-          return !v87.test(_0x26b4e7);
-        } else {
-          return false;
-        }
-      }).constructor(vVO23.LHFSk + vVO23.amRal).apply(vVO23.lUfvE);
+      // 已注释掉 debugger 反调试
+      // (function () {
+      //   var vO25 = {
+      //     ojufG: vVO23.OVyMJ,
+      //     ZRtAU: vVO23.hGjRu
+      //   };
+      //   var vVO25 = vO25;
+      //   if (vVO23.pqKkz === vVO23.Tqqmm) {
+      //     var v87 = test.constructor(vVO25.ojufG)().compile(vVO25.ZRtAU);
+      //     return !v87.test(_0x26b4e7);
+      //   } else {
+      //     return false;
+      //   }
+      // }).constructor(vVO23.LHFSk + vVO23.amRal).apply(vVO23.lUfvE);
     }
-    f28();
+    // 已注释掉递归调用，避免无限循环
+    // f28(++p1196);
   }
   try {
     if (p1161) {
       return f28;
     } else {
-      f28();
+      f28(0);
     }
   } catch (e3) {}
 }
-// TOLOOK
-setInterval(function () {
-  var vO26 = {};
-  var vVO26 = vO26;
-  f27();
-}, 4000);
+// 已注释掉反调试定时器，避免每4秒触发一次检测
+// setInterval(function () {
+//   var vO26 = {};
+//   var vVO26 = vO26;
+//   f27();
+// }, 4000);
+
+console.log(document.cookie)
