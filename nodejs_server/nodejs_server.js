@@ -119,9 +119,31 @@ app.post('/zf', (req, res) => {
 // });
 
 
+// 西安理工大学教务系统登录加密 - 同步方式
+app.post('/xaut', (req, res) => {
+    try {
+        // 按需加载模块
+        const xautEncoder = loadModule('../js_folder/lgx_20260425_西安理工大学');
+
+        // 获取POST请求体参数
+        const params = req.body;
+        console.log('接收到的参数:', params);
+        
+        // 执行逆向逻辑
+        const result = xautEncoder(params);
+        console.log('加密结果:', result);
+        
+        // 返回结果
+        res.send(result);
+    } catch (error) {
+        res.status(500).json({error: error.message});
+    }
+});
+
 // 启动服务
 app.listen(port, () => {
   console.log(`服务已启动: http://localhost:${port}`);
   console.log('可用路由:');
-  console.log('  POST / 500d - 执行500d逆向逻辑');
+  console.log('  POST /zf - 执行哲风壁纸逆向逻辑');
+  console.log('  POST /xaut - 执行西安理工大学登录加密');
 });
