@@ -534,7 +534,8 @@ var qz = [];
       try {
         if (vVO.VSrCo !== vVO.VSrCo) {
           f24 += String.fromCharCode(f6[f5]);
-        } else if (global) {
+        // } else if (global) {
+        } else if (a) {
           if (vVO.iGwmD !== vVO.iGwmD) {
             VbcyKr.cwdzp(f27);
           } else {}
@@ -560,7 +561,8 @@ var qz = [];
           firstCall = false;
           return v27;
         } else {
-          return navigator.vendorSub;
+          // return navigator.vendorSub;
+          return "";
         }
       }
     } else {
@@ -931,7 +933,7 @@ var qz = [];
       document = {};
       // 后续断点直接打在这里，会执行代码的
       // document.cookie = "m=" + f13() + "|" + f24(p1140) + "; path=/";
-      document.cookie = "m=" + "1777274851100" + "|" + f24(p1140) + "; path=/";
+      document.cookie = "m=" + f13() + "|" + f24(p1140) + "; path=/";
       console.log(document.cookie);
     }
   }
