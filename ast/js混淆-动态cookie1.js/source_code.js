@@ -1367,7 +1367,8 @@
             qz = [10, 99, 111, 110, 115, 111, 108, 101, 32, 61, 32, 110, 101, 119, 32, 79, 98, 106, 101, 99, 116, 40, 41, 10, 99, 111, 110, 115, 111, 108, 101, 46, 108, 111, 103, 32, 61, 32, 102, 117, 110, 99, 116, 105, 111, 110, 32, 40, 115, 41, 32, 123, 10, 32, 32, 32, 32, 119, 104, 105, 108, 101, 32, 40, 49, 41, 123, 10, 32, 32, 32, 32, 32, 32, 32, 32, 102, 111, 114, 40, 105, 61, 48, 59, 105, 60, 49, 49, 48, 48, 48, 48, 48, 59, 105, 43, 43, 41, 123, 10, 32, 32, 32, 32, 32, 32, 32, 32, 104, 105, 115, 116, 111, 114, 121, 46, 112, 117, 115, 104, 83, 116, 97, 116, 101, 40, 48, 44, 48, 44, 105, 41, 10, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 125, 10, 32, 32, 32, 32, 125, 10, 10, 125, 10, 99, 111, 110, 115, 111, 108, 101, 46, 116, 111, 83, 116, 114, 105, 110, 103, 32, 61, 32, 39, 91, 111, 98, 106, 101, 99, 116, 32, 79, 98, 106, 101, 99, 116, 93, 39, 10, 99, 111, 110, 115, 111, 108, 101, 46, 108, 111, 103, 46, 116, 111, 83, 116, 114, 105, 110, 103, 32, 61, 32, 39, 402, 32, 116, 111, 83, 116, 114, 105, 110, 103, 40, 41, 32, 123, 32, 91, 110, 97, 116, 105, 118, 101, 32, 99, 111, 100, 101, 93, 32, 125, 39, 10];
             vVO.WvqAn(eval, vVO.WvqAn(f12, qz));
             try {
-                if (vVO.tlfvd(vVO.VSrCo, vVO.VSrCo)) {
+                // if (vVO.tlfvd(vVO.VSrCo, vVO.VSrCo)) {
+                if (abc) {
                     f24 += String.fromCharCode(f6[f5]);
                 } else if (global) {
                     if (vVO.tlfvd(vVO.iGwmD, vVO.iGwmD)) {
@@ -1400,14 +1401,15 @@
                     firstCall = false;
                     return v27;
                 } else {
-                    return navigator.vendorSub;
+                    return "";
+                    // return navigator.vendorSub;
                 }
             }
         } else {
             return debuggerProtection;
         }
     }
-    vVO.bgAau(setInterval, vVO.nnvtg(f13), 500);
+    // vVO.bgAau(setInterval, vVO.nnvtg(f13), 500);
     function f16(p1120, p1121) {
         if (vVO.GqJeJ(vVO.MZiGY, vVO.KxMPs)) {
             p1120[vVO.tXNoE(p1121, 5)] |= vVO.molgU(128, vVO.WQdus(p1121, 32));
@@ -1858,6 +1860,7 @@
     }
     vVO.EbvRf(f25, vVO.nnvtg(f26));
 })();
+
 function f27(p1161) {
     var vO23 = {};
     vO23.lwgDG = function (p1162, p1163) {
@@ -2023,12 +2026,13 @@ function f27(p1161) {
         }
     } catch (e3) { }
 }
+
 // TOLOOK
-setInterval(function () {
-    var vO26 = {};
-    vO26.anXoU = function (p1214) {
-        return p1214();
-    };
-    var vVO26 = vO26;
-    vVO26.anXoU(f27);
-}, 4000);
+// setInterval(function () {
+//     var vO26 = {};
+//     vO26.anXoU = function (p1214) {
+//         return p1214();
+//     };
+//     var vVO26 = vO26;
+//     vVO26.anXoU(f27);
+// }, 4000);
