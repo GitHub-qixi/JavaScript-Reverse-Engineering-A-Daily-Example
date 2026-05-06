@@ -860,7 +860,7 @@
         return p931 + p932;
     };
     vO.QNRbz = function (p933) {
-        return p933(); // 执行原函数
+        return p933();
     };
     vO.EbvRf = function (p934, p935) {
         return p934(p935);
@@ -886,7 +886,7 @@
     };
     vO.yvMRq = "dJARK";
     vO.nnvtg = function (p948) {
-        return p948();// 返回参数执行结果
+        return p948();
     };
     var vVO = vO;
     var vF = function () {
@@ -1313,8 +1313,7 @@
                             return vVO12.gIQgo(p1117, p1118);
                         };
                         var vVO14 = vO14;
-                        // if (vVO12.EfecJ(vVO12.nVAoG, vVO12.dgxXY)) {
-                        if (true) {
+                        if (vVO12.EfecJ(vVO12.nVAoG, vVO12.dgxXY)) {
                             return vVO14.Eycjq(f5, vVO14.Froci(vVO14.NSDaQ(f3, f4), vVO14.ghVDM(~f3, f6)), p1070, f3, f7, f9, p1071);
                         } else {
                             var v20 = f14.constructor(vVO12.wUoOw)().compile(vVO12.zWhDj);
@@ -1408,10 +1407,7 @@
             return debuggerProtection;
         }
     }
-    debugger;
-    let a1 = vVO.nnvtg(f13);
-    console.log("没有卡死在这1");
-    // vVO.bgAau(setInterval, a1, 500);
+    vVO.bgAau(setInterval, vVO.nnvtg(f13), 500);
     function f16(p1120, p1121) {
         if (vVO.GqJeJ(vVO.MZiGY, vVO.KxMPs)) {
             p1120[vVO.tXNoE(p1121, 5)] |= vVO.molgU(128, vVO.WQdus(p1121, 32));
@@ -1795,9 +1791,7 @@
         if (vVO.UVKXs(vVO.RxPYu, vVO.RxPYu)) {
             IFJkWG.JNXoa(f27);
         } else {
-            // document.cookie = vVO.SsQPf(vVO.SsQPf(vVO.ErDSR(vVO.ErDSR(vVO.gMLCY(vVO.gMLCY("m", vVO.QNRbz(f13)), "="), vVO.EbvRf(f24, p1140)), "|"), p1140), vVO.pGRhP);
-            document = {};
-            document.cookie = "m=" + f13() + "|" + f24(p1140) + "; path=/";
+            document.cookie = vVO.SsQPf(vVO.SsQPf(vVO.ErDSR(vVO.ErDSR(vVO.gMLCY(vVO.gMLCY("m", vVO.QNRbz(f13)), "="), vVO.EbvRf(f24, p1140)), "|"), p1140), vVO.pGRhP);
         }
     }
     function f26(p1143, p1144) {
@@ -1862,9 +1856,7 @@
             }
         }
     }
-    debugger;
-    // vVO.EbvRf(f25, vVO.nnvtg(f26));
-    f25(f26());
+    vVO.EbvRf(f25, vVO.nnvtg(f26));
 })();
 function f27(p1161) {
     var vO23 = {};
